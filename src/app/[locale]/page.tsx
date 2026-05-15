@@ -121,7 +121,7 @@ export default function Home() {
           <div className={styles.links}>
             <LocaleSwitcher />
             <a
-              href="/GuillermoBernalResume04122025.pdf"
+              href="/Guillermo_Bernal_Resume _14-05-2026.pdf"
               target="_blank"
               rel="noopener noreferrer"
             >

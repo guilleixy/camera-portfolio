@@ -51,7 +51,7 @@ export default function MobileContent() {
         </li>
         <li>
           <a
-            href="/GuillermoBernalResume04122025.pdf"
+            href="/Guillermo_Bernal_Resume _14-05-2026.pdf"
             target="_blank"
             rel="noopener noreferrer"
           >
