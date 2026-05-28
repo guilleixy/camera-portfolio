@@ -2,6 +2,7 @@
 import React, { useRef, useState } from "react";
 import { Html, MeshTransmissionMaterial, useGLTF } from "@react-three/drei";
 import { Group, Mesh } from "three";
+import * as THREE from "three";
 import { useCameraModelStore } from "@/store/useCameraModelStore";
 import { useFrame } from "@react-three/fiber";
 import { ScreenContent } from "./ScreenContent/ScreenContent";
@@ -171,53 +172,57 @@ const CameraModel: React.FC<{
   const tapaCerradaRotX = 0;
 
   useFrame((state, delta) => {
-    // if (buttonLeftRef.current) {
-    //   buttonLeftRef.current.position.z += 1;
-    // }
+    // Evitar picos extraños de lag (ej. cambiar de pestaña)
+    const safeDelta = Math.min(delta, 0.1);
+
     const targetRotXTapa = animations.openCase
       ? tapaAbiertaRotX
       : tapaCerradaRotX;
 
     if (tapaRef.current) {
       const curRotXTapa = tapaRef.current.rotation.z;
-
-      // Determinar si está cerrando (de Math.PI/2 a 0)
       const isClosing = !animations.openCase && curRotXTapa > tapaCerradaRotX;
 
       if (isClosing) {
-        // Sin spring cuando se cierra - interpolación lineal
-        tapaRef.current.rotation.z =
-          curRotXTapa + (targetRotXTapa - curRotXTapa) * 0.48;
+        // Interpolación lineal (LERP) independiente de FPS
+        // Antes era * 0.48 fijo. Con base a 60fps aproximados:
+        tapaRef.current.rotation.z = THREE.MathUtils.lerp(
+          curRotXTapa,
+          targetRotXTapa,
+          1 - Math.exp(-25 * safeDelta),
+        );
       } else {
-        // Con spring cuando se abre
         const diff = targetRotXTapa - curRotXTapa;
 
-        // Spring con overshoot exagerado
-        const springForce = diff * 0.15; // Fuerza del spring
-        const damping = 0.85; // Amortiguación (menos = más rebote)
+        // Spring independiente de FPS
+        const springForce = diff * 800; // Ajustado para escala por segundo
+        const damping = 13; // Coeficiente de amortiguación por segundo
 
-        // Añadir velocidad si no existe
         if (!tapaRef.current.userData.velocity) {
           tapaRef.current.userData.velocity = 0;
         }
 
-        tapaRef.current.userData.velocity += springForce;
-        tapaRef.current.userData.velocity *= damping;
-
-        tapaRef.current.rotation.z += tapaRef.current.userData.velocity;
+        // Euler integration basada en delta
+        tapaRef.current.userData.velocity +=
+          (springForce - damping * tapaRef.current.userData.velocity) *
+          safeDelta;
+        tapaRef.current.rotation.z +=
+          tapaRef.current.userData.velocity * safeDelta;
       }
-    }
-
-    // Efecto de impulso en la cámara cuando la tapa llega a 0 (cerrada)
-    if (cameraPivotRef.current && tapaRef.current) {
     }
 
     if (cameraRef.current && animations.introRotation) {
       const curRotY = cameraRef.current.rotation.y;
       const targetRotY = 0;
-      cameraRef.current.rotation.y = curRotY + (targetRotY - curRotY) * 0.2;
+      // LERP independiente de FPS (antiguo * 0.2)
+      cameraRef.current.rotation.y = THREE.MathUtils.lerp(
+        curRotY,
+        targetRotY,
+        1 - Math.exp(-12 * safeDelta),
+      );
     }
 
+    // --- Objetivos Z de las lentes ---
     const targetZlens2 = animations.extendLens
       ? lens2RetraidoZ
       : lens2ExtendidoZ;
@@ -239,12 +244,6 @@ const CameraModel: React.FC<{
     const targetZlensVorhang_2 = animations.extendLens
       ? lensVorhangRetraidoZ
       : lensVorhangExtendidoZ;
-    const targetScaleLensVorhang_1 = animations.extendLens
-      ? lensVorhangCerrado
-      : lensVorhangAbierto;
-    const targetScaleLensVorhang_2 = animations.extendLens
-      ? lensVorhangCerrado
-      : lensVorhangAbierto;
 
     if (
       lens2_2Ref.current &&
@@ -257,36 +256,54 @@ const CameraModel: React.FC<{
       lensVorhang_1Ref.current &&
       lensVorhang_2Ref.current
     ) {
-      const curZlens2_2 = lens2_2Ref.current.position.z;
-      const curZlens2_1 = lens2_1Ref.current.position.z;
-      const curZlens3_1 = lens3_1Ref.current.position.z;
-      const curZlens3_2 = lens3_2Ref.current.position.z;
-      const curZlensInnenHule = lensInnenHuleRef.current.position.z;
-      const curZlensFenster = lensFensterRef.current.position.z;
-      const curZlensGlass = lensGlassRef.current.position.z;
-      const curZlensVorhang_1 = lensVorhang_1Ref.current.position.z;
-      const curZlensVorhang_2 = lensVorhang_2Ref.current.position.z;
-      lensInnenHuleRef.current.position.z =
-        curZlensInnenHule + (targetZlensInnenHule - curZlensInnenHule) * 0.12;
-      lens3_1Ref.current.position.z =
-        curZlens3_1 + (targetZlens3 - curZlens3_1) * 0.12;
-      lens3_2Ref.current.position.z =
-        curZlens3_2 + (targetZlens3 - curZlens3_2) * 0.12;
-      lens2_1Ref.current.position.z =
-        curZlens2_1 + (targetZlens2 - curZlens2_1) * 0.12;
-      lens2_2Ref.current.position.z =
-        curZlens2_2 + (targetZlens2 - curZlens2_2) * 0.12;
-      lensFensterRef.current.position.z =
-        curZlensFenster + (targetZlensFenster - curZlensFenster) * 0.12;
-      lensGlassRef.current.position.z =
-        curZlensGlass +
-        (targetZlensGlass - lensGlassRef.current.position.z) * 0.12;
-      lensVorhang_1Ref.current.position.z =
-        curZlensVorhang_1 +
-        (targetZlensVorhang_1 - lensVorhang_1Ref.current.position.z) * 0.12;
-      lensVorhang_2Ref.current.position.z =
-        curZlensVorhang_2 +
-        (targetZlensVorhang_2 - lensVorhang_2Ref.current.position.z) * 0.12;
+      // Factor de lerp unificado para todas las piezas basadas en el antiguo (* 0.12)
+      const lerpFactor = 1 - Math.exp(-7.5 * safeDelta);
+
+      lensInnenHuleRef.current.position.z = THREE.MathUtils.lerp(
+        lensInnenHuleRef.current.position.z,
+        targetZlensInnenHule,
+        lerpFactor,
+      );
+      lens3_1Ref.current.position.z = THREE.MathUtils.lerp(
+        lens3_1Ref.current.position.z,
+        targetZlens3,
+        lerpFactor,
+      );
+      lens3_2Ref.current.position.z = THREE.MathUtils.lerp(
+        lens3_2Ref.current.position.z,
+        targetZlens3,
+        lerpFactor,
+      );
+      lens2_1Ref.current.position.z = THREE.MathUtils.lerp(
+        lens2_1Ref.current.position.z,
+        targetZlens2,
+        lerpFactor,
+      );
+      lens2_2Ref.current.position.z = THREE.MathUtils.lerp(
+        lens2_2Ref.current.position.z,
+        targetZlens2,
+        lerpFactor,
+      );
+      lensFensterRef.current.position.z = THREE.MathUtils.lerp(
+        lensFensterRef.current.position.z,
+        targetZlensFenster,
+        lerpFactor,
+      );
+      lensGlassRef.current.position.z = THREE.MathUtils.lerp(
+        lensGlassRef.current.position.z,
+        targetZlensGlass,
+        lerpFactor,
+      );
+      lensVorhang_1Ref.current.position.z = THREE.MathUtils.lerp(
+        lensVorhang_1Ref.current.position.z,
+        targetZlensVorhang_1,
+        lerpFactor,
+      );
+      lensVorhang_2Ref.current.position.z = THREE.MathUtils.lerp(
+        lensVorhang_2Ref.current.position.z,
+        targetZlensVorhang_2,
+        lerpFactor,
+      );
     }
   });
 

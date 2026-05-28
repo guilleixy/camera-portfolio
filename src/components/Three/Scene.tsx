@@ -7,6 +7,7 @@ import styles from "./Scene.module.css";
 import SDModel from "./SDModel";
 import Camera from "./Camera";
 import { useTranslations } from "next-intl";
+import FrameLimiter from "./FrameLimiter";
 
 import {
   ChromaticAberration,

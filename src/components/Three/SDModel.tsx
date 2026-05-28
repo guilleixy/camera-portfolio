@@ -10,19 +10,24 @@ export default function SDModel() {
   const animations = useSDCardModelStore((state) => state.animations);
   const sdCardInY = 40;
   const sdCardOutY = -80;
-  useFrame(() => {
+  useFrame((state, delta) => {
+    const safeDelta = Math.min(delta, 0.1);
     const targetY = animations.changeSD ? sdCardOutY : sdCardInY;
     const targetScale = animations.intro ? 0.4 : 0;
     if (sdCardBodyRef.current) {
-      const curlYsdCard = sdCardBodyRef.current.position.y;
-      const curlXsdCard = sdCardBodyRef.current.position.x;
-      sdCardBodyRef.current.position.y += (targetY - curlYsdCard) * 0.2;
+      const lerpFactor = 1 - Math.exp(-12 * safeDelta);
+
+      // Posición
+      sdCardBodyRef.current.position.y +=
+        (targetY - sdCardBodyRef.current.position.y) * lerpFactor;
+
+      // Escala unificada
       sdCardBodyRef.current.scale.x +=
-        (targetScale - sdCardBodyRef.current.scale.x) * 0.2;
+        (targetScale - sdCardBodyRef.current.scale.x) * lerpFactor;
       sdCardBodyRef.current.scale.y +=
-        (targetScale - sdCardBodyRef.current.scale.y) * 0.2;
+        (targetScale - sdCardBodyRef.current.scale.y) * lerpFactor;
       sdCardBodyRef.current.scale.z +=
-        (targetScale - sdCardBodyRef.current.scale.z) * 0.2;
+        (targetScale - sdCardBodyRef.current.scale.z) * lerpFactor;
     }
   });
   return (

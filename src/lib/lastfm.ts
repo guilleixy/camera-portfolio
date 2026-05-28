@@ -4,7 +4,7 @@ export const getLastPlayedSong = async () => {
       process.env.LASTFM_USER_NAME +
       "&api_key=" +
       process.env.LASTFM_API_KEY +
-      "&format=json&limit=1"
+      "&format=json&limit=1",
   );
   return response.json();
 };
@@ -15,7 +15,7 @@ export const getMostPlayedSong = async () => {
       process.env.LASTFM_USER_NAME +
       "&api_key=" +
       process.env.LASTFM_API_KEY +
-      "&format=json&limit=1&period=1month"
+      "&format=json&limit=1&period=1month",
   );
   return response.json();
 };
@@ -26,7 +26,7 @@ export const getTopArtists = async () => {
       process.env.LASTFM_USER_NAME +
       "&api_key=" +
       process.env.LASTFM_API_KEY +
-      "&format=json&limit=4&period=1month"
+      "&format=json&limit=6&period=1month",
   );
   return response.json();
 };

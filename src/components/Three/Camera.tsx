@@ -38,7 +38,8 @@ export default function Camera() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  useFrame(() => {
+  useFrame((state, delta) => {
+    const safeDelta = Math.min(delta, 0.1);
     if (cameraRef.current) {
       // Determinar posición y rotación objetivo basada en las animaciones
       let targetPosition, targetRotation;
@@ -63,20 +64,16 @@ export default function Camera() {
       // Animación suave de posición
       const currentPosition = cameraRef.current.position;
       const currentRotation = cameraRef.current.rotation;
+      const lerpFactor = 1 - Math.exp(-7.5 * safeDelta);
+      // Interpolación de posición con mouse offset estabilizado en el tiempo
+      currentPosition.x +=
+        (targetPosition[0] + mouseOffsetX - currentPosition.x) * lerpFactor;
+      currentPosition.y +=
+        (targetPosition[1] + mouseOffsetY - currentPosition.y) * lerpFactor;
+      currentPosition.z += (targetPosition[2] - currentPosition.z) * lerpFactor;
 
-      // Interpolación de posición con mouse offset
-      currentPosition.x =
-        currentPosition.x +
-        (targetPosition[0] + mouseOffsetX - currentPosition.x) * 0.12;
-      currentPosition.y =
-        currentPosition.y +
-        (targetPosition[1] + mouseOffsetY - currentPosition.y) * 0.12;
-      currentPosition.z =
-        currentPosition.z + (targetPosition[2] - currentPosition.z) * 0.12;
-
-      // Interpolación de rotación
-      currentRotation.y =
-        currentRotation.y + (targetRotation[1] - currentRotation.y) * 0.12;
+      // Interpolación de rotación estable
+      currentRotation.y += (targetRotation[1] - currentRotation.y) * lerpFactor;
     }
   });
 

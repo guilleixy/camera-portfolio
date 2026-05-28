@@ -13,7 +13,6 @@ export default function TopArtists() {
       }
       const data = await response.json();
       setTopArtists(data.topartists.artist);
-      console.log(topArtists);
     } catch (error) {
     } finally {
       setLoading(false);
