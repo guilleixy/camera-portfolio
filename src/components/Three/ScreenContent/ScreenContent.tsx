@@ -162,6 +162,7 @@ export function ScreenContent({
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
+            gap: "0.3rem",
           }}
         >
           <p className={styles.textUpscaledY}>

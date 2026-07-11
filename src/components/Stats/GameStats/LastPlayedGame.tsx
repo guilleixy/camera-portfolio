@@ -6,6 +6,8 @@ const fallbackGames = [{ name: "Replicube" }, { name: "Blasphemous 2" }];
 
 const fillerGames = [{ name: "League of Legends" }, { name: "Minecraft" }];
 
+const cringeGames = ["VRChat"];
+
 export default function LastPlayedGame() {
   const [loading, setLoading] = useState<boolean>(true);
   const [lastPlayedGames, setLastPlayedGames] = useState<any[]>([]); // Inicializado como array vacío
@@ -24,6 +26,10 @@ export default function LastPlayedGame() {
       // 2. Filtrar los juegos que contienen "Demo" (case-insensitive para evitar fallos si viene "demo" o "DEMO")
       let filteredGames = apiGames.filter(
         (game: any) => !game?.name?.toLowerCase().includes("demo"),
+      );
+
+      filteredGames = filteredGames.filter(
+        (game: any) => !cringeGames.includes(game?.name),
       );
 
       // 3. Si faltan juegos para llegar a 3, rellenamos secuencialmente
