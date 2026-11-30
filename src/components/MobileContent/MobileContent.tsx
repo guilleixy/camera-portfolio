@@ -2,6 +2,7 @@ import { useTranslations, useLocale } from "next-intl";
 import LocaleSwitcher from "../Locale/LocaleSwitcher";
 import styles from "./MobileContent.module.css";
 import { useState, useEffect } from "react";
+import posthog from "posthog-js";
 
 export default function MobileContent() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -54,6 +55,9 @@ export default function MobileContent() {
             href="/Guillermo_Bernal_Resume _14-05-2026.pdf"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              posthog.capture("resume_opened", { placement: "mobile" })
+            }
           >
             {t("resume")}
           </a>

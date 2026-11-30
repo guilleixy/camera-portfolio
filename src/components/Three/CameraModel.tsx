@@ -9,6 +9,7 @@ import { ScreenContent } from "./ScreenContent/ScreenContent";
 import { useSDCardModelStore } from "@/store/useSDCardModelStore";
 import { useCameraStore } from "@/store/useCameraStore";
 import { useCardStore } from "@/store/useCardStore";
+import posthog from "posthog-js";
 export const slidesLengths: Array<number> = [2, 7, 12, 8, 10];
 const CameraModel: React.FC<{
   translations: any;
@@ -98,53 +99,40 @@ const CameraModel: React.FC<{
     }, 1200);
   };
 
-  const handleButton1Click = (event: any) => {
+  const selectCard = (event: any, nextCard: number) => {
     event.stopPropagation();
     playClickSound();
-    changeSDWithSounds(1);
+    posthog.capture("portfolio_card_selected", { card_index: nextCard });
+    changeSDWithSounds(nextCard);
   };
 
-  const handleButton2Click = (event: any) => {
+  const navigateSlide = (event: any, direction: "next" | "previous") => {
     event.stopPropagation();
+    const nextSlide = direction === "next" ? slide + 1 : slide - 1;
+
+    if (nextSlide < 0 || nextSlide >= slidesLengths[card]) return;
+
     playClickSound();
-    changeSDWithSounds(2);
+    posthog.capture("portfolio_slide_navigated", {
+      card_index: card,
+      direction,
+      from_slide: slide,
+      to_slide: nextSlide,
+    });
+    setSlide(nextSlide);
   };
 
-  const handleButton3Click = (event: any) => {
-    event.stopPropagation();
-    playClickSound();
-    changeSDWithSounds(3);
-  };
-
-  const handleButton4Click = (event: any) => {
-    event.stopPropagation();
-    playClickSound();
-    changeSDWithSounds(4);
-  };
-
-  const handleButtonUpClick = (event: any) => {
-    event.stopPropagation();
-    playClickSound();
-    slidesLengths[card] != slide + 1 && setSlide((prev) => prev + 1);
-  };
-
-  const handleLeftButtonClick = (event: any) => {
-    event.stopPropagation();
-    playClickSound();
-    slide !== 0 && setSlide((prev) => prev - 1);
-  };
-
-  const handleButtonRightClick = (event: any) => {
-    event.stopPropagation();
-    playClickSound();
-    slidesLengths[card] != slide + 1 && setSlide((prev) => prev + 1);
-  };
-
-  const handleButtonDownClick = (event: any) => {
-    event.stopPropagation();
-    playClickSound();
-    slide !== 0 && setSlide((prev) => prev - 1);
-  };
+  const handleButton1Click = (event: any) => selectCard(event, 1);
+  const handleButton2Click = (event: any) => selectCard(event, 2);
+  const handleButton3Click = (event: any) => selectCard(event, 3);
+  const handleButton4Click = (event: any) => selectCard(event, 4);
+  const handleButtonUpClick = (event: any) => navigateSlide(event, "next");
+  const handleLeftButtonClick = (event: any) =>
+    navigateSlide(event, "previous");
+  const handleButtonRightClick = (event: any) =>
+    navigateSlide(event, "next");
+  const handleButtonDownClick = (event: any) =>
+    navigateSlide(event, "previous");
 
   const animations = useCameraModelStore((s) => s.animations);
 
