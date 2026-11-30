@@ -6,6 +6,7 @@ import { ReactNode, useTransition, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import styles from "./LocaleSwitcherSelect.module.css";
 import { useState } from "react";
+import posthog from "posthog-js";
 
 type Props = {
   children: ReactNode;
@@ -36,6 +37,8 @@ export default function LocaleSwitcherSelect({
   }
 
   function onSelectChange(nextLocale: string) {
+    posthog.capture("locale_changed", { locale: nextLocale });
+
     startTransition(() => {
       router.replace(
         // @ts-expect-error -- TypeScript will validate that only known `params`

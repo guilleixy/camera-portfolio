@@ -12,6 +12,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import LocaleSwitcher from "@/components/Locale/LocaleSwitcher";
 import { useTranslations } from "next-intl";
 import { useCardStore } from "@/store/useCardStore";
+import posthog from "posthog-js";
 
 export default function Home() {
   const [isWebStarted, setIsWebStarted] = useState(false);
@@ -70,6 +71,11 @@ export default function Home() {
   }, []);
   const handleStart = () => {
     if (!headerRef.current || !cameraRollRef.current) return;
+
+    posthog.capture("portfolio_experience_started", {
+      experience: "desktop_camera",
+    });
+
     gsap.to(headerRef.current, {
       opacity: 0,
       y: -headerRef.current?.offsetHeight,
@@ -124,6 +130,9 @@ export default function Home() {
               href="/Guillermo_Bernal_Resume _14-05-2026.pdf"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                posthog.capture("resume_opened", { placement: "desktop" })
+              }
             >
               {t("resume")}
             </a>
