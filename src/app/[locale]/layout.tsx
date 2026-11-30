@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { LocaleProvider, useLanguage } from "../../context/LocaleContext";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import CookieBanner from "@/components/Three/CookieBanner";
 
 const clashDisplayFont = localFont({
   src: [
@@ -78,6 +79,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <LocaleProvider initialLocale={locale}>
             {children}
+            <CookieBanner />
             <Analytics />
             <SpeedInsights />
           </LocaleProvider>
