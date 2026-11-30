@@ -43,3 +43,9 @@
   outline-offset: 2px;
 }
 
+@media (max-width: 767px) {
+  .banner {
+    display: none;
+  }
+}
+
