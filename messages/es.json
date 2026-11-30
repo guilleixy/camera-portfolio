@@ -72,14 +72,14 @@
         },
         "4": {
           "text1": "En solo 24 horas diseñamos y montamos el sistema, incluidas varias balizas físicas.",
-          "text2": "Las balizas se comunicaban entre sí mediante una red mesh, sin necesidad de conexión Wi-Fi."
+          "text2": "Las balizas se comunicaban entre sí mediante una red mesh, sin necesidad de conexión a internet."
         },
         "5": {
           "text1": "Desarrollamos el frontend con Next.js y el backend con Python. La infraestructura estaba dockerizada y también preparamos una propuesta para desplegarla en AWS.",
           "text2": "El proyecto es open source! Puedes consultar los repositorios en mi GitHub."
         },
         "6": {
-          "text": "También estoy desarrollando un visualizador de la red de metro, inspirado en MetroBoard."
+          "text": "También estoy desarrollando un visualizador de la red de metro de Barcelona, inspirado en MetroBoard."
         },
         "7": {
           "text": "Estoy trabajando tanto en el firmware del ESP32 como en el diseño de la placa PCB."

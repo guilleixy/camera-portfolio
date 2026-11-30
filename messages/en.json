@@ -72,14 +72,14 @@
         },
         "4": {
           "text1": "We designed and assembled the whole system in just 24 hours, including several physical beacons.",
-          "text2": "The beacons communicated with each other over a mesh network, without needing a Wi-Fi connection."
+          "text2": "The beacons communicated with each other over a mesh network, without needing Internet connection."
         },
         "5": {
           "text1": "We built the frontend with Next.js and the backend with Python. The infrastructure ran in Docker, and we also prepared a plan for deploying it on AWS.",
           "text2": "The project is open source! You can check out the repositories on my GitHub."
         },
         "6": {
-          "text": "I'm also building a metro network visualizer inspired by MetroBoard."
+          "text": "I'm also building a visualizer of Barcelona´s metro network inspired by MetroBoard."
         },
         "7": {
           "text": "I'm working on both the ESP32 firmware and the PCB design."
