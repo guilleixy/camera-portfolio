@@ -245,7 +245,7 @@ export function ScreenContent({
           className={`${styles.basicSlide}`}
           style={{
             backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/notjustwater4.jpg')",
+              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/plotadvisor1.jpg')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -264,7 +264,7 @@ export function ScreenContent({
           className={`${styles.basicSlide}`}
           style={{
             backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater1.jpg')",
+              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/plotadvisor2.png')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -283,7 +283,7 @@ export function ScreenContent({
           className={`${styles.basicSlide}`}
           style={{
             backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater3.jpg')",
+              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/plotadvisor3.png')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -298,11 +298,19 @@ export function ScreenContent({
         </article>
       ),
       6: (
-        <article className={`${styles.squareImageSlide}`}>
-          <video src="/images/projects/notjustwaterdemo.mp4" autoPlay loop />
-          <div className={`${styles.snapchatBar}`}>
+        <article
+          className={`${styles.basicSlide}`}
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/metroboard1.jpg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        >
+          <p className={styles.textUpscaledY}>
             {translations.cards1Slide6Text}
-          </div>
+          </p>
         </article>
       ),
       7: (
@@ -310,7 +318,7 @@ export function ScreenContent({
           className={`${styles.basicSlide}`}
           style={{
             backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/exoviewer3.jpg')",
+              "linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/images/projects/metroboard2.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -326,7 +334,7 @@ export function ScreenContent({
           className={`${styles.basicSlide}`}
           style={{
             backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/exoviewer2.jpg')",
+              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater1.jpg')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -335,6 +343,9 @@ export function ScreenContent({
           <p className={styles.textUpscaledY}>
             {translations.cards1Slide8Text1}
           </p>
+          <p className={styles.textUpscaledY}>
+            {translations.cards1Slide8Text2}
+          </p>
         </article>
       ),
       9: (
@@ -342,7 +353,7 @@ export function ScreenContent({
           className={`${styles.basicSlide}`}
           style={{
             backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/projects/exoviewer1.jpg')",
+              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater3.jpg')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -351,49 +362,36 @@ export function ScreenContent({
           <p className={styles.textUpscaledY}>
             {translations.cards1Slide9Text1}
           </p>
+          <p className={styles.textUpscaledY}>
+            {translations.cards1Slide9Text2}
+          </p>
         </article>
       ),
       10: (
-        <article className={`${styles.squareImageSlide}`}>
-          <video src="/images/projects/spacedemo.mp4" autoPlay loop />
-          {/* <div className={`${styles.snapchatBar}`}>
-            {translations.cards1Slide10Text}
-          </div> */}
+        <article
+          className={`${styles.basicSlide}`}
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater2.jpg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        >
+          <p className={styles.textUpscaledY}>
+            {translations.cards1Slide10Text1}
+          </p>
+          <p className={styles.textUpscaledY}>
+            {translations.cards1Slide10Text2}
+          </p>
         </article>
       ),
       11: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/projects/saight1.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide11Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide11Text2}
-          </p>
-        </article>
-      ),
-      12: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/projects/saight2.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide12Text}
-          </p>
+        <article className={`${styles.squareImageSlide}`}>
+          <video src="/images/projects/notjustwaterdemo.mp4" autoPlay loop />
+          <div className={`${styles.snapchatBar}`}>
+            {translations.cards1Slide11Text}
+          </div>
         </article>
       ),
     },

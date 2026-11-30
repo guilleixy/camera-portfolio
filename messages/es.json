@@ -67,38 +67,37 @@
           "text2": "Estos son algunos de los proyectos en los que he trabajado:"
         },
         "3": {
-          "text1": "En mi último hackathon trabajé en un sistema de riego inteligente.",
-          "text2": "Entrenamos una red neuronal para detectar distintos tipos de plantas."
+          "text1": "En mi última hackatón desarrollamos una red mesh para monitorizar cultivos.",
+          "text2": "Combinamos dos modelos predictivos para identificar los cultivos más adecuados según las condiciones del suelo."
         },
         "4": {
-          "text1": "Dependiendo de las necesidades específicas de la planta y las condiciones de clima y humedad, se regaba con la cantidad justa de agua.",
-          "text2": "Todo esto era automático con un Arduino y un sensor de humedad, ¡plantas sanas sin regarlas manualmente!"
+          "text1": "En solo 24 horas diseñamos y montamos el sistema, incluidas varias balizas físicas.",
+          "text2": "Las balizas se comunicaban entre sí mediante una red mesh, sin necesidad de conexión Wi-Fi."
         },
         "5": {
-          "text1": "También hicimos una versión en forma de juego, donde si respondías correctamente preguntas sobre el medio ambiente, se activaba el mecanismo de riego.",
-          "text2": "Como Duolingo, pero con plantas"
+          "text1": "Desarrollamos el frontend con Next.js y el backend con Python. La infraestructura estaba dockerizada y también preparamos una propuesta para desplegarla en AWS.",
+          "text2": "El proyecto es open source! Puedes consultar los repositorios en mi GitHub."
         },
         "6": {
-          "text": "El sistema de riego en acción"
+          "text": "También estoy desarrollando un visualizador de la red de metro, inspirado en MetroBoard."
         },
         "7": {
-          "text": "También trabajé en un visualizador de sistemas exoplanetarios capaz de recrear proceduralmente réplicas fieles de planetas y estrellas descubiertos por la NASA."
+          "text": "Estoy trabajando tanto en el firmware del ESP32 como en el diseño de la placa PCB."
         },
         "8": {
-          "text": "También desarrollamos lo que llamamos la 'música de las estrellas': un sistema de sonido posicional donde cada cuerpo estelar emitía un sonido distintivo según su masa y temperatura."
+          "text1": "En uno de mis últimos proyectos trabajé en un sistema de riego inteligente.",
+          "text2": "Entrenamos una red neuronal para detectar distintos tipos de plantas."
         },
         "9": {
-          "text": "Lo hicimos con Godot, y la parte más chula del proyecto fue implementar VR"
+          "text1": "Según las necesidades de cada planta y las condiciones de clima y humedad, el sistema le suministraba la cantidad justa de agua.",
+          "text2": "Todo funcionaba automáticamente con un Arduino y un sensor de humedad: ¡plantas sanas sin tener que regarlas a mano!"
         },
         "10": {
-          "text": "¡No es lo mismo sin sonido!"
+          "text1": "También creamos una versión en forma de juego: al responder correctamente preguntas sobre el medio ambiente, se activaba el riego.",
+          "text2": "Como Duolingo, pero con plantas."
         },
         "11": {
-          "text1": "Uno de mis primeros proyectos 'grandes' fue Saight: una app para ayudar a personas con problemas de visión a interactuar con su entorno.",
-          "text2": "Usé un modelo de visión por computador para detectar objetos en tiempo real e informar al usuario mediante TTS."
-        },
-        "12": {
-          "text": "También implementé control por voz y otras funciones chulas como detección de caras y conexión con un LLM que recibía como contexto los objetos detectados en el entorno."
+          "text": "¡El sistema de riego en acción!"
         }
       }
     },

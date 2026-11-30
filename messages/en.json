@@ -67,38 +67,37 @@
           "text2": "Here are some of the projects I've worked on:"
         },
         "3": {
-          "text1": "In my last hackathon I worked on a smart watering system.",
-          "text2": "We trained a neural network to detect different kinds of plants."
+          "text1": "At my latest hackathon, we built a mesh network to monitor crops.",
+          "text2": "We combined two predictive models to identify the best crops to plant based on soil conditions."
         },
         "4": {
-          "text1": "Depending on the specific plant needs and current weather and humidity conditions, it was watered with just the right amount of water.",
-          "text2": "This was all automatic with an Arduino and a humidity sensor, so healthy plants without having to water them manually!"
+          "text1": "We designed and assembled the whole system in just 24 hours, including several physical beacons.",
+          "text2": "The beacons communicated with each other over a mesh network, without needing a Wi-Fi connection."
         },
         "5": {
-          "text1": "We also made a game version, where when you answered correctly questions about the environment, the watering mechanism would trigger.",
-          "text2": "Kinda like duolingo, but with plants!"
+          "text1": "We built the frontend with Next.js and the backend with Python. The infrastructure ran in Docker, and we also prepared a plan for deploying it on AWS.",
+          "text2": "The project is open source! You can check out the repositories on my GitHub."
         },
         "6": {
-          "text": "The watering system in action!"
+          "text": "I'm also building a metro network visualizer inspired by MetroBoard."
         },
         "7": {
-          "text": "I also worked on a exopanetary systems visualizer able to procedurally recreate faithful replicas of planets and stars discovered by the NASA"
+          "text": "I'm working on both the ESP32 firmware and the PCB design."
         },
         "8": {
-          "text": "We also developed what we called the 'music of the stars': a positional sound system where every stellar body emited a disctincive sound depending on its mass and temperature."
+          "text1": "One of my most recent projects was a smart watering system.",
+          "text2": "We trained a neural network to detect different kinds of plants."
         },
         "9": {
-          "text": "We made it with Godot, and the coolest part of the project was implementing VR!"
+          "text1": "Based on each plant's needs and the weather and humidity conditions, the system supplied just the right amount of water.",
+          "text2": "An Arduino and a humidity sensor handled everything automatically—healthy plants without having to water them by hand!"
         },
         "10": {
-          "text": "It's not the same without sound!"
+          "text1": "We also created a game version: answering environmental questions correctly would activate the watering system.",
+          "text2": "Like Duolingo, but with plants."
         },
         "11": {
-          "text1": "One of my first 'big' projects was saight: an app to help people with visual impediments to interact with their surroundings",
-          "text2": "I used a computer vision model to detect objects in real time and inform the user throgh TTS"
-        },
-        "12": {
-          "text": "I also implemented voice control and other cool features like face detection and connection to an LLM providing the objects detected in the environment as context."
+          "text": "The watering system in action!"
         }
       }
     },
