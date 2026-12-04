@@ -15,16 +15,6 @@ export default function Camera() {
   const positionFront = [0, 30, 400];
   const rotationFront = [0, 0, 0];
 
-  React.useEffect(() => {
-    useCameraStore.setState({
-      animations: {
-        front: false,
-        backZoomIn: false,
-        backZoomOut: true,
-      },
-    });
-  }, []);
-
   // Mouse movement handler
   React.useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {

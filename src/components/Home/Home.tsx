@@ -75,10 +75,10 @@ export default function Home() {
   const headerRef = useRef<HTMLDivElement>(null);
   const cameraRollRef = useRef<HTMLDivElement>(null);
   const customCursorRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<number | null>(null);
-  const cameraModelToggle = useCameraModelStore((s) => s.toggle);
-  const cameraToggle = useCameraStore((s) => s.toggle);
-  const sdCardModelToggle = useSDCardModelStore((s) => s.toggle);
+  const timeoutsRef = useRef<number[]>([]);
+  const cameraModelPlay = useCameraModelStore((s) => s.play);
+  const cameraPlay = useCameraStore((s) => s.play);
+  const sdCardModelPlay = useSDCardModelStore((s) => s.play);
   const isMobile = useIsMobile();
   const isDesktop = isMobile === false;
   const shouldLoadScene = useDeferredLoad(isDesktop);
@@ -108,11 +108,23 @@ export default function Home() {
     };
   }, [isDesktop]);
 
+  // The animation stores are module-level, so they survive client-side
+  // navigations (e.g. switching locale). Start every mount from a clean slate
+  // and drop any pending intro timers when leaving.
   useEffect(() => {
+    useCameraModelStore.getState().reset();
+    useCameraStore.getState().reset();
+    useSDCardModelStore.getState().reset();
+    useCardStore.getState().setCard(5);
     return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutsRef.current.forEach((id) => window.clearTimeout(id));
+      timeoutsRef.current = [];
     };
   }, []);
+
+  const schedule = (fn: () => void, ms: number) => {
+    timeoutsRef.current.push(window.setTimeout(fn, ms));
+  };
 
   const handleStart = () => {
     if (!headerRef.current || !cameraRollRef.current) return;
@@ -139,18 +151,13 @@ export default function Home() {
     }
 
     setIsSceneVisible(true);
-    setTimeout(() => {
-      cameraModelToggle("introRotation");
-      cameraToggle("backZoomIn");
+    schedule(() => {
+      cameraModelPlay("introRotation");
+      cameraPlay("backZoomIn");
     }, 1400);
-    setTimeout(() => {
-      sdCardModelToggle("intro");
-    }, 2000);
-    setTimeout(() => {
-      setCard(0);
-    }, 2300);
-
-    timeoutRef.current = window.setTimeout(() => setIsWebStarted(true), 1200);
+    schedule(() => sdCardModelPlay("intro"), 2000);
+    schedule(() => setCard(0), 2300);
+    schedule(() => setIsWebStarted(true), 1200);
   };
 
   return (

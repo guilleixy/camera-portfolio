@@ -67,6 +67,20 @@ const CameraModel: React.FC<{
     }
   };
   const playClickSound = () => playSound(clickSoundRef);
+  // Pending SD-swap timers, cleared on unmount so a half-finished sequence
+  // can't flip animation flags after the scene is gone (e.g. locale switch).
+  const timeoutsRef = useRef<number[]>([]);
+  React.useEffect(
+    () => () => {
+      timeoutsRef.current.forEach((id) => window.clearTimeout(id));
+      timeoutsRef.current = [];
+    },
+    [],
+  );
+  const schedule = (fn: () => void, ms: number) => {
+    timeoutsRef.current.push(window.setTimeout(fn, ms));
+  };
+
   const changeSDWithSounds = (newCard: number) => {
     setCard(5);
     cameraToggle("backZoomIn");
@@ -74,26 +88,26 @@ const CameraModel: React.FC<{
 
     playSound(openCameraSoundRef);
 
-    setTimeout(() => {
+    schedule(() => {
       sdCardToggle("changeSD");
       playSound(sdCardOutSoundRef);
     }, 100);
 
-    setTimeout(() => {
+    schedule(() => {
       sdCardToggle("changeSD");
       playSound(sdCardInSoundRef);
     }, 600);
 
-    setTimeout(() => {
+    schedule(() => {
       cameraModelToggle("openCase");
       playSound(closeCameraSoundRef);
     }, 700);
 
-    setTimeout(() => {
+    schedule(() => {
       cameraToggle("backZoomIn");
     }, 900);
 
-    setTimeout(() => {
+    schedule(() => {
       setCard(newCard);
       setSlide(0);
     }, 1200);
