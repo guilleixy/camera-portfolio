@@ -1,34 +1,89 @@
-import React, { use, useRef } from "react";
+import React, { useRef } from "react";
 import { useGLTF } from "@react-three/drei";
-import { Group, Mesh } from "three";
+import { Group } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useSDCardModelStore } from "../../store/useSDCardModelStore";
+import {
+  clamp01,
+  easeOutCubic,
+  easeOutQuad,
+  kickAndFall,
+  type Tween,
+} from "./motion";
+
+const SD_IN_Y = 40;
+const SD_OUT_Y = -80;
+
+// Eject: the slot spring kicks the card out and it then falls out of frame,
+// tipping a little as it goes.
+const EJECT_TIME = 0.28;
+const EJECT_KICK = 0.35;
+const EJECT_TILT = -0.18;
+
+// Insert: pushed up fast, slowing as it compresses the latch spring a bit
+// past its resting point, then clicks back into place.
+const INSERT_PUSH_TIME = 0.16;
+const INSERT_CLICK_TIME = 0.09;
+const INSERT_OVERSHOOT = 4;
+const INSERT_STRAIGHTEN = 0.6; // share of the push spent levelling the card
+
+function sdY(tween: Tween, elapsed: number, ejecting: boolean) {
+  if (ejecting) {
+    const p = kickAndFall(clamp01(elapsed / EJECT_TIME), EJECT_KICK);
+    return tween.from + (tween.to - tween.from) * p;
+  }
+  const pushedY = tween.to + INSERT_OVERSHOOT;
+  if (elapsed < INSERT_PUSH_TIME) {
+    const p = easeOutCubic(elapsed / INSERT_PUSH_TIME);
+    return tween.from + (pushedY - tween.from) * p;
+  }
+  const p = easeOutQuad(clamp01((elapsed - INSERT_PUSH_TIME) / INSERT_CLICK_TIME));
+  return pushedY - INSERT_OVERSHOOT * p;
+}
 
 export default function SDModel() {
   const { nodes, materials } = useGLTF("/models/sdtest1.glb");
   const sdCardBodyRef = useRef<Group>(null);
   const animations = useSDCardModelStore((state) => state.animations);
-  const sdCardInY = 40;
-  const sdCardOutY = -80;
+
+  const tweenRef = useRef<Tween | null>(null);
+  const tiltFromRef = useRef(0);
+  const prevChangeSDRef = useRef(false);
+
   useFrame((state, delta) => {
+    const sd = sdCardBodyRef.current;
+    if (!sd) return;
     const safeDelta = Math.min(delta, 0.1);
-    const targetY = animations.changeSD ? sdCardOutY : sdCardInY;
-    const targetScale = animations.intro ? 0.4 : 0;
-    if (sdCardBodyRef.current) {
-      const lerpFactor = 1 - Math.exp(-12 * safeDelta);
+    const lerpFactor = 1 - Math.exp(-12 * safeDelta);
+    const now = state.clock.elapsedTime;
+    const ejecting = !!animations.changeSD;
+    const targetY = ejecting ? SD_OUT_Y : SD_IN_Y;
 
-      // Posición
-      sdCardBodyRef.current.position.y +=
-        (targetY - sdCardBodyRef.current.position.y) * lerpFactor;
-
-      // Escala unificada
-      sdCardBodyRef.current.scale.x +=
-        (targetScale - sdCardBodyRef.current.scale.x) * lerpFactor;
-      sdCardBodyRef.current.scale.y +=
-        (targetScale - sdCardBodyRef.current.scale.y) * lerpFactor;
-      sdCardBodyRef.current.scale.z +=
-        (targetScale - sdCardBodyRef.current.scale.z) * lerpFactor;
+    if (ejecting !== prevChangeSDRef.current) {
+      prevChangeSDRef.current = ejecting;
+      tweenRef.current = { from: sd.position.y, to: targetY, start: now };
+      tiltFromRef.current = sd.rotation.y;
     }
+
+    const tween = tweenRef.current;
+    if (tween) {
+      const elapsed = now - tween.start;
+      sd.position.y = sdY(tween, elapsed, ejecting);
+      // rotation.y spins the card in the camera's back plane (see the group's
+      // Euler order), so it tips sideways as it falls and levels on the way in.
+      sd.rotation.y = ejecting
+        ? tiltFromRef.current +
+          EJECT_TILT * clamp01(elapsed / EJECT_TIME) ** 2
+        : tiltFromRef.current *
+          (1 - easeOutCubic(clamp01(elapsed / (INSERT_PUSH_TIME * INSERT_STRAIGHTEN))));
+    } else {
+      // Before the first swap: settle into the slot from the spawn position.
+      sd.position.y += (targetY - sd.position.y) * lerpFactor;
+    }
+
+    // Escala unificada
+    const targetScale = animations.intro ? 0.4 : 0;
+    sd.scale.setScalar(sd.scale.x + (targetScale - sd.scale.x) * lerpFactor);
   });
   return (
     <group

@@ -5,6 +5,7 @@ import React, { Suspense, useEffect } from "react";
 import CameraModel from "./CameraModel";
 import styles from "./Scene.module.css";
 import SDModel from "./SDModel";
+import CameraRig from "./CameraRig";
 import Camera from "./Camera";
 import { useTranslations } from "next-intl";
 
@@ -58,8 +59,10 @@ export default function Scene({
             backgroundIntensity={0}
             environmentIntensity={0.7}
           />
-          <CameraModel t={t} />
-          <SDModel />
+          <CameraRig>
+            <CameraModel t={t} />
+            <SDModel />
+          </CameraRig>
           <ReadySignal onReady={onReady} />
         </Suspense>
       </Canvas>

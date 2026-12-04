@@ -14,6 +14,14 @@ import { CARDS } from "@/content/cards";
 import { useSDCardModelStore } from "@/store/useSDCardModelStore";
 import { useCameraStore } from "@/store/useCameraStore";
 import { useCardStore } from "@/store/useCardStore";
+import {
+  bounce,
+  LID_CLOSE,
+  LID_OPEN,
+  lidCloseProgress,
+  springTo,
+  type Tween,
+} from "./motion";
 const CameraModel: React.FC<{
   t: CardsTranslator;
 }> = ({ t }) => {
@@ -166,41 +174,48 @@ const CameraModel: React.FC<{
   const tapaAbiertaRotX = Math.PI / 2;
   const tapaCerradaRotX = 0;
 
+  const tapaTweenRef = useRef<Tween | null>(null);
+  const prevOpenCaseRef = useRef(false);
+
   useFrame((state, delta) => {
     // Clamp delta to avoid jumps after lag spikes (e.g. switching tabs)
     const safeDelta = Math.min(delta, 0.1);
-
-    const targetRotXTapa = animations.openCase
-      ? tapaAbiertaRotX
-      : tapaCerradaRotX;
+    const now = state.clock.elapsedTime;
 
     if (tapaRef.current) {
-      const curRotXTapa = tapaRef.current.rotation.z;
-      const isClosing = !animations.openCase && curRotXTapa > tapaCerradaRotX;
-
-      if (isClosing) {
-        // Frame-rate independent lerp
-        tapaRef.current.rotation.z = THREE.MathUtils.lerp(
-          curRotXTapa,
-          targetRotXTapa,
-          1 - Math.exp(-25 * safeDelta),
-        );
-      } else {
-        const diff = targetRotXTapa - curRotXTapa;
-
-        // Frame-rate independent spring
-        const springForce = diff * 800;
-        const damping = 13;
-
-        if (!tapaRef.current.userData.velocity) {
-          tapaRef.current.userData.velocity = 0;
+      const tapa = tapaRef.current;
+      const openCase = !!animations.openCase;
+      if (openCase !== prevOpenCaseRef.current) {
+        prevOpenCaseRef.current = openCase;
+        tapaTweenRef.current = {
+          from: tapa.rotation.z,
+          to: openCase ? tapaAbiertaRotX : tapaCerradaRotX,
+          start: now,
+        };
+      }
+      const tween = tapaTweenRef.current;
+      if (tween) {
+        const elapsed = now - tween.start;
+        const range = tween.to - tween.from;
+        if (openCase) {
+          tapa.rotation.z =
+            tween.from +
+            range * springTo(elapsed, LID_OPEN.frequency, LID_OPEN.damping);
+        } else if (elapsed < LID_CLOSE.duration) {
+          tapa.rotation.z =
+            tween.from + range * lidCloseProgress(elapsed / LID_CLOSE.duration);
+        } else {
+          // Rebound off the body, never through it
+          tapa.rotation.z =
+            tween.to -
+            Math.sign(range) *
+              bounce(
+                elapsed - LID_CLOSE.duration,
+                LID_CLOSE.bounce,
+                LID_CLOSE.bounceTime,
+                LID_CLOSE.restitution,
+              );
         }
-
-        tapaRef.current.userData.velocity +=
-          (springForce - damping * tapaRef.current.userData.velocity) *
-          safeDelta;
-        tapaRef.current.rotation.z +=
-          tapaRef.current.userData.velocity * safeDelta;
       }
     }
 
