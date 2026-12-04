@@ -34,6 +34,8 @@
   z-index: 999;
   top: 0;
   left: 0;
+  /* Faded in by Home once the loading screen is done */
+  opacity: 0;
   text-align: center;
   border: solid 1px white;
 }
@@ -61,6 +63,13 @@
   z-index: 10;
   color: white;
   mix-blend-mode: difference;
+  transition: opacity 0.8s ease-out;
+}
+
+/* Desktop loading screen: only the name is visible */
+.links.loading {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .links a {

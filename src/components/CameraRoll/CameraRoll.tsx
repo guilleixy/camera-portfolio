@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useLayoutEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import styles from "./CameraRoll.module.css";
 
 const images = 90;
@@ -33,6 +33,10 @@ function makeGrid(): ImageItem[][] {
 
 type CameraRollProps = {
   containerRef: React.RefObject<HTMLDivElement | null>;
+  /** Fade in and start rolling. */
+  revealed: boolean;
+  /** Called once the photos on the first screen are loaded and decoded. */
+  onReady?: () => void;
 };
 
 /**
@@ -43,8 +47,15 @@ type CameraRollProps = {
  *
  * Only mounted on the client (Home renders it once it knows it's on desktop),
  * so randomizing during the first render can't cause a hydration mismatch.
+ *
+ * It stays hidden and still until `revealed`, so the first photos can load
+ * and decode behind the loading screen and then appear all at once.
  */
-export default function CameraRoll({ containerRef }: CameraRollProps) {
+export default function CameraRoll({
+  containerRef,
+  revealed,
+  onReady,
+}: CameraRollProps) {
   const [grid] = useState(makeGrid);
 
   useLayoutEffect(() => {
@@ -57,14 +68,37 @@ export default function CameraRoll({ containerRef }: CameraRollProps) {
       const distance = repeat.offsetTop - first.offsetTop;
       col.style.setProperty("--roll-distance", `${-distance}px`);
       col.style.setProperty("--roll-duration", `${120 + Math.random() * 100}s`);
-      col.classList.add(styles.rolling);
     });
   }, [containerRef]);
 
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    let cancelled = false;
+    const firstScreen = root.querySelectorAll<HTMLImageElement>(
+      'img[loading="eager"]',
+    );
+    Promise.all(
+      Array.from(firstScreen, (img) => img.decode().catch(() => {})),
+    ).then(() => {
+      if (!cancelled) onReady?.();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [containerRef, onReady]);
+
   return (
-    <div className={styles.cameraRoll} ref={containerRef} aria-hidden="true">
+    <div
+      className={`${styles.cameraRoll} ${revealed ? "" : styles.hidden}`}
+      ref={containerRef}
+      aria-hidden="true"
+    >
       {grid.map((colItems, i) => (
-        <div className={styles.column} key={i}>
+        <div
+          className={`${styles.column} ${revealed ? styles.rolling : ""}`}
+          key={i}
+        >
           {[...colItems, ...colItems].map((item, k) => (
             <div className={styles.imageWrapper} key={k}>
               <img

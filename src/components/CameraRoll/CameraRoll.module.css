@@ -8,6 +8,11 @@
   display: flex;
   justify-content: space-evenly;
   align-items: flex-start;
+  transition: opacity 1.2s ease-out;
+}
+
+.hidden {
+  opacity: 0;
 }
 
 .column {

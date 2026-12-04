@@ -1,7 +1,7 @@
 "use client";
 import styles from "@/app/page.module.css";
 import CameraRoll from "@/components/CameraRoll/CameraRoll";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { useCameraModelStore } from "@/store/useCameraModelStore";
@@ -19,53 +19,8 @@ const Scene = dynamic(() => import("@/components/Three/Scene"), {
   ssr: false,
 });
 
-const INTERACTION_EVENTS = [
-  "pointermove",
-  "pointerdown",
-  "keydown",
-  "touchstart",
-  "wheel",
-] as const;
-
-/**
- * Defers the 3D scene (three.js + models) until the user interacts or the
- * browser is idle after load, so it doesn't compete with the first paint.
- */
-function useDeferredLoad(enabled: boolean) {
-  const [shouldLoad, setShouldLoad] = useState(false);
-
-  useEffect(() => {
-    if (!enabled || shouldLoad) return;
-    let timeoutId: number | undefined;
-    let cancelIdle = () => {};
-    const load = () => setShouldLoad(true);
-    const scheduleIdle = () => {
-      timeoutId = window.setTimeout(() => {
-        if ("requestIdleCallback" in window) {
-          const id = window.requestIdleCallback(load, { timeout: 2000 });
-          cancelIdle = () => window.cancelIdleCallback(id);
-        } else {
-          load();
-        }
-      }, 1500);
-    };
-
-    INTERACTION_EVENTS.forEach((e) =>
-      window.addEventListener(e, load, { once: true, passive: true }),
-    );
-    if (document.readyState === "complete") scheduleIdle();
-    else window.addEventListener("load", scheduleIdle, { once: true });
-
-    return () => {
-      INTERACTION_EVENTS.forEach((e) => window.removeEventListener(e, load));
-      window.removeEventListener("load", scheduleIdle);
-      window.clearTimeout(timeoutId);
-      cancelIdle();
-    };
-  }, [enabled, shouldLoad]);
-
-  return shouldLoad;
-}
+/** Longest the loading screen may stay up on a slow connection. */
+const MAX_LOADING_MS = 6000;
 
 export default function Home() {
   const [isWebStarted, setIsWebStarted] = useState(false);
@@ -80,19 +35,66 @@ export default function Home() {
   const sdCardModelPlay = useSDCardModelStore((s) => s.play);
   const isMobile = useIsMobile();
   const isDesktop = isMobile === false;
-  const shouldLoadScene = useDeferredLoad(isDesktop);
+
+  // Loading screen: only the name is shown while the first photos decode and
+  // the 3D scene loads and compiles in the background. Doing that heavy work
+  // while nothing is moving keeps it from showing up as lag.
+  const [isSceneReady, setIsSceneReady] = useState(false);
+  const [isRollReady, setIsRollReady] = useState(false);
+  const [isLoadingTimedOut, setIsLoadingTimedOut] = useState(false);
+  const markSceneReady = useCallback(() => setIsSceneReady(true), []);
+  const markRollReady = useCallback(() => setIsRollReady(true), []);
+  const isReady =
+    isDesktop && (isLoadingTimedOut || (isSceneReady && isRollReady));
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    const id = window.setTimeout(
+      () => setIsLoadingTimedOut(true),
+      MAX_LOADING_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [isDesktop]);
 
   const t = useTranslations("General");
   const { setCard } = useCardStore();
 
+  // The custom cursor fades in once the page is ready and the pointer has
+  // been seen, so it never shows up parked in the top-left corner.
+  const hasPointerRef = useRef(false);
+  const isReadyRef = useRef(false);
+  const isCursorShownRef = useRef(false);
+  const showCursor = useCallback(() => {
+    if (isCursorShownRef.current || !customCursorRef.current) return;
+    if (!isReadyRef.current || !hasPointerRef.current) return;
+    isCursorShownRef.current = true;
+    gsap.to(customCursorRef.current, { opacity: 1, duration: 0.8 });
+  }, []);
+
   useEffect(() => {
-    if (!isDesktop) return;
+    isReadyRef.current = isReady;
+    if (!isReady) return;
     const header = headerRef.current;
     if (header) header.style.cursor = "none";
+    showCursor();
+    return () => {
+      if (header) header.style.cursor = "";
+    };
+  }, [isReady, showCursor]);
+
+  useEffect(() => {
+    if (!isDesktop) return;
 
     const move = (e: MouseEvent) => {
-      if (!customCursorRef.current) return;
-      gsap.to(customCursorRef.current, {
+      const cursor = customCursorRef.current;
+      if (!cursor) return;
+      if (!hasPointerRef.current) {
+        hasPointerRef.current = true;
+        gsap.set(cursor, { x: e.clientX, y: e.clientY });
+        showCursor();
+        return;
+      }
+      gsap.to(cursor, {
         x: e.clientX,
         y: e.clientY,
         duration: 0.6,
@@ -101,11 +103,8 @@ export default function Home() {
     };
 
     window.addEventListener("mousemove", move);
-    return () => {
-      window.removeEventListener("mousemove", move);
-      if (header) header.style.cursor = "";
-    };
-  }, [isDesktop]);
+    return () => window.removeEventListener("mousemove", move);
+  }, [isDesktop, showCursor]);
 
   // The animation stores are module-level, so they survive client-side
   // navigations (e.g. switching locale). Start every mount from a clean slate
@@ -126,7 +125,7 @@ export default function Home() {
   };
 
   const handleStart = () => {
-    if (!headerRef.current || !cameraRollRef.current) return;
+    if (!isReady || !headerRef.current || !cameraRollRef.current) return;
 
     gsap.to(headerRef.current, {
       opacity: 0,
@@ -162,17 +161,21 @@ export default function Home() {
           <h1>guillermo bernal</h1>
         </div>
         {isDesktop && !isWebStarted && (
-          <CameraRoll containerRef={cameraRollRef} />
+          <CameraRoll
+            containerRef={cameraRollRef}
+            revealed={isReady}
+            onReady={markRollReady}
+          />
         )}
         {isDesktop && (
           <div ref={customCursorRef} className={styles.cursor}>
             {t("startCTA")}
           </div>
         )}
-        {isDesktop && (shouldLoadScene || isSceneVisible) && (
-          <Scene visible={isSceneVisible} />
+        {isDesktop && (
+          <Scene visible={isSceneVisible} onReady={markSceneReady} />
         )}
-        <div className={styles.links}>
+        <div className={`${styles.links} ${isReady ? "" : styles.loading}`}>
           <LocaleSwitcher />
           <a
             href={RESUME_URL}
