@@ -70,3 +70,22 @@
   background-color: var(--accent-reverse);
   padding: 0 0.5rem;
 }
+
+/* Both layouts are server-rendered; keep the breakpoint in sync with MOBILE_QUERY in useIsMobile.ts */
+.desktopOnly {
+  display: contents;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: contents;
+  }
+}

@@ -3,12 +3,16 @@ import LocaleSwitcher from "../Locale/LocaleSwitcher";
 import styles from "./MobileContent.module.css";
 import { useState, useEffect } from "react";
 import posthog from "posthog-js";
+import { Link } from "@/i18n/navigation";
+import { RESUME_URL } from "@/lib/site";
 
 export default function MobileContent() {
-  const [currentDate, setCurrentDate] = useState(new Date());
+  // Set on mount only: the server-rendered time would never match the client's
+  const [currentDate, setCurrentDate] = useState<Date | null>(null);
   const t = useTranslations("General");
   const locale = useLocale();
   useEffect(() => {
+    setCurrentDate(new Date());
     const timer = setInterval(() => {
       setCurrentDate(new Date());
     }, 1000);
@@ -16,6 +20,7 @@ export default function MobileContent() {
     return () => clearInterval(timer);
   }, []);
   const formatDate = () => {
+    if (!currentDate) return null;
     const date = currentDate.toLocaleDateString(locale, {
       weekday: "long",
       year: "numeric",
@@ -27,7 +32,7 @@ export default function MobileContent() {
   };
 
   const formatTime = () => {
-    return currentDate.toLocaleTimeString("en-US", {
+    return currentDate?.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
@@ -36,23 +41,22 @@ export default function MobileContent() {
   };
   return (
     <div className={styles.page}>
-      {/* <pre className={styles.ascii}>{frames}</pre> */}
       <h1>guillermo bernal</h1>
       <div className={styles.time}>
         <div>{t("timeIn")}</div>
-        <div>{formatDate()}</div>
-        <div>{formatTime()}</div>
+        <div>{formatDate() ?? "\u00a0"}</div>
+        <div>{formatTime() ?? "\u00a0"}</div>
       </div>
       <ul className={styles.links}>
         <li>
-          <a href="/about">{t("about")}</a>
+          <Link href="/about">{t("about")}</Link>
         </li>
         <li>
-          <a href="/contact">{t("contact")}</a>
+          <Link href="/contact">{t("contact")}</Link>
         </li>
         <li>
           <a
-            href="/Guillermo_Bernal_Resume _14-05-2026.pdf"
+            href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() =>
@@ -66,7 +70,6 @@ export default function MobileContent() {
       <div className={styles.lang}>
         <LocaleSwitcher />
       </div>
-      {/* <h4>i make it happen</h4> */}
     </div>
   );
 }

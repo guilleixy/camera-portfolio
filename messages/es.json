@@ -1,4 +1,14 @@
 {
+  "Metadata": {
+    "siteName": "Guillermo Bernal",
+    "title": "Guillermo Bernal · Desarrollador y diseñador",
+    "description": "Portfolio de Guillermo Bernal, desarrollador de Zaragoza centrado en Next.js, Three.js y diseño. Descubre sus proyectos, diseños y fotografías dentro de una cámara 3D interactiva.",
+    "ogImageAlt": "Portfolio de Guillermo Bernal",
+    "aboutTitle": "Sobre mí",
+    "aboutDescription": "Guillermo Bernal es un desarrollador de Zaragoza centrado en el diseño y el código limpio, que trabaja con Next.js, Three.js, React, Node.js y PHP.",
+    "contactTitle": "Contacto",
+    "contactDescription": "Contacta con Guillermo Bernal por e-mail, LinkedIn o GitHub."
+  },
   "General": {
     "startCTA": "¡click para empezar!",
     "backButton": "volver",

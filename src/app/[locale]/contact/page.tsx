@@ -1,49 +1,58 @@
-"use client";
-
+import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import styles from "./contact.module.css";
-import posthog from "posthog-js";
+import ContactLink from "./ContactLink";
+import { Link } from "@/i18n/navigation";
+import { localizedAlternates } from "@/lib/site";
 
-export default function ContactPage() {
-  const t = useTranslations("General");
-  const handleContactSelection = (contactChannel: string) => {
-    posthog.capture("contact_channel_selected", { contact_channel: contactChannel });
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return {
+    title: t("contactTitle"),
+    description: t("contactDescription"),
+    alternates: localizedAlternates(locale, "/contact"),
   };
+}
+
+export default async function ContactPage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return <Contact />;
+}
+
+function Contact() {
+  const t = useTranslations("General");
 
   return (
     <section className={styles.root}>
       <ul>
         <li>
           <div>e-mail:</div>
-          <a
-            href="mailto:guillermobernallou@gmail.com"
-            onClick={() => handleContactSelection("email")}
-          >
+          <ContactLink channel="email" href="mailto:guillermobernallou@gmail.com">
             guillermobernallou@gmail.com
-          </a>
+          </ContactLink>
         </li>
         <li>
           <div>linkedin:</div>
-          <a
+          <ContactLink
+            channel="linkedin"
             href="https://linkedin.com/in/guillermo-bernal-lou/"
-            target="_blank"
-            onClick={() => handleContactSelection("linkedin")}
           >
             linkedin.com/in/guillermo-bernal-lou/
-          </a>
+          </ContactLink>
         </li>
         <li>
           <div>github:</div>
-          <a
-            href="https://github.com/guilleixy"
-            target="_blank"
-            onClick={() => handleContactSelection("github")}
-          >
+          <ContactLink channel="github" href="https://github.com/guilleixy">
             github.com/guilleixy
-          </a>
+          </ContactLink>
         </li>
       </ul>
-      <a href="/">{t("backButton")}</a>
+      <Link href="/">{t("backButton")}</Link>
     </section>
   );
 }

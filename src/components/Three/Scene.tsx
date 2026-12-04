@@ -1,24 +1,17 @@
 "use client";
-import { Environment, OrbitControls } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import React, { forwardRef, Suspense } from "react";
+import React, { Suspense } from "react";
 import CameraModel from "./CameraModel";
 import styles from "./Scene.module.css";
 import SDModel from "./SDModel";
 import Camera from "./Camera";
 import { useTranslations } from "next-intl";
 
-import {
-  ChromaticAberration,
-  EffectComposer,
-  Noise,
-  Pixelation,
-} from "@react-three/postprocessing";
-
-const Scene = forwardRef<HTMLDivElement, {}>((props, ref) => {
+export default function Scene({ visible }: { visible: boolean }) {
   const t = useTranslations("Cards");
   return (
-    <div className={styles.canvas} ref={ref}>
+    <div className={styles.canvas} style={visible ? { top: 0 } : undefined}>
       <Canvas gl={{ alpha: true }}>
         <Suspense fallback={null}>
           <Camera />
@@ -33,6 +26,4 @@ const Scene = forwardRef<HTMLDivElement, {}>((props, ref) => {
       </Canvas>
     </div>
   );
-});
-
-export default Scene;
+}

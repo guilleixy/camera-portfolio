@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
-import { Roboto_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import { DotGothic16 } from "next/font/google";
 import localFont from "next/font/local";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import { routing } from "@/i18n/routing";
-import { LocaleProvider, useLanguage } from "../../context/LocaleContext";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import CookieBanner from "@/components/Three/CookieBanner";
+import { SITE_URL, localizedAlternates } from "@/lib/site";
 
 const clashDisplayFont = localFont({
   src: [
@@ -28,61 +30,93 @@ const clashDisplayFont = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
-const robotoMono = Roboto_Mono({
+// Dot-matrix font for the camera LCD, close to the menus of 2000s compact cameras
+const lcdFont = DotGothic16({
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  variable: "--roboto-mono",
+  weight: "400",
+  variable: "--font-lcd",
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://www.guille.be/"),
-  title: "Guillermo Bernal",
-  description: "Guillermo Bernal",
-  openGraph: {
-    title: "Guillermo Bernal",
-    description: "Guillermo Bernal - Developer Portfolio",
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Guillermo Bernal Portfolio",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Guillermo Bernal",
-    description: "Guillermo Bernal - Developer Portfolio",
-    images: ["/images/og-image.jpg"],
-  },
-};
-
-export default async function RootLayout({
-  children,
-  params,
-}: Readonly<{
+type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
-}>) {
+};
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+};
+
+export async function generateMetadata({
+  params,
+}: Omit<Props, "children">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: t("title"),
+      template: `%s | ${t("siteName")}`,
+    },
+    description: t("description"),
+    applicationName: t("siteName"),
+    authors: [{ name: "Guillermo Bernal", url: SITE_URL }],
+    creator: "Guillermo Bernal",
+    alternates: localizedAlternates(locale, "/"),
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      siteName: t("siteName"),
+      url: localizedAlternates(locale, "/").canonical,
+      images: [
+        {
+          url: "/images/og-image.jpg",
+          width: 1200,
+          height: 630,
+          alt: t("ogImageAlt"),
+        },
+      ],
+      locale: locale === "es" ? "es_ES" : "en_US",
+      alternateLocale: locale === "es" ? "en_US" : "es_ES",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: ["/images/og-image.jpg"],
+    },
+  };
+}
+
+export default async function RootLayout({ children, params }: Props) {
   const { locale } = await params;
 
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+  setRequestLocale(locale);
+
+  const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST;
+  if (posthogHost) {
+    preconnect(posthogHost);
+    // PostHog serves its lazy-loaded scripts from "<region>-assets.i.posthog.com"
+    preconnect(posthogHost.replace(/^https:\/\/(\w+)\.i\./, "https://$1-assets.i."));
+  }
+
   return (
-    <html>
-      <body className={`${clashDisplayFont.variable} ${robotoMono.variable}`}>
+    <html lang={locale}>
+      <body className={`${clashDisplayFont.variable} ${lcdFont.variable}`}>
         <NextIntlClientProvider>
-          <LocaleProvider initialLocale={locale}>
-            {children}
-            <CookieBanner />
-            <Analytics />
-            <SpeedInsights />
-          </LocaleProvider>
+          {children}
+          <CookieBanner />
+          <Analytics />
+          <SpeedInsights />
         </NextIntlClientProvider>
       </body>
     </html>
