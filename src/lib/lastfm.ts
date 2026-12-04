@@ -1,6 +1,6 @@
 export const getLastPlayedSong = async () => {
   const response = await fetch(
-    "http://ws.audioscrobbler.com/2.0?method=user.getrecenttracks&user=" +
+    "https://ws.audioscrobbler.com/2.0?method=user.getrecenttracks&user=" +
       process.env.LASTFM_USER_NAME +
       "&api_key=" +
       process.env.LASTFM_API_KEY +
@@ -11,7 +11,7 @@ export const getLastPlayedSong = async () => {
 
 export const getMostPlayedSong = async () => {
   const response = await fetch(
-    "http://ws.audioscrobbler.com/2.0?method=user.gettoptracks&user=" +
+    "https://ws.audioscrobbler.com/2.0?method=user.gettoptracks&user=" +
       process.env.LASTFM_USER_NAME +
       "&api_key=" +
       process.env.LASTFM_API_KEY +
@@ -22,7 +22,7 @@ export const getMostPlayedSong = async () => {
 
 export const getTopArtists = async () => {
   const response = await fetch(
-    "http://ws.audioscrobbler.com/2.0?method=user.gettopartists&user=" +
+    "https://ws.audioscrobbler.com/2.0?method=user.gettopartists&user=" +
       process.env.LASTFM_USER_NAME +
       "&api_key=" +
       process.env.LASTFM_API_KEY +
