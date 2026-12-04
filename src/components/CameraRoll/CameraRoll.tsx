@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import styles from "./CameraRoll.module.css";
 import { useGSAP } from "@gsap/react";
@@ -72,15 +71,17 @@ export default function CameraRoll({ containerRef }: CameraRollProps) {
   );
 
   return (
-    <div className={styles.cameraRoll} ref={containerRef}>
+    <div className={styles.cameraRoll} ref={containerRef} aria-hidden="true">
       {grid
         ? grid.map((colItems, i) => (
             <div className={styles.column} key={i}>
               {colItems.map((item, k) => (
                 <div className={styles.imageWrapper} key={k}>
                   <img
-                    alt="Camera Roll"
-                    src={`/images/camera_roll/optimized/${item.index}.jpg`}
+                    alt=""
+                    src={`/images/camera_roll/thumbs/${item.index}.webp`}
+                    loading={k < 3 ? "eager" : "lazy"}
+                    decoding="async"
                     width={258 / 1.3}
                     height={194 / 1.3}
                     style={{

@@ -1,4 +1,4 @@
-from PIL import Image
+from PIL import Image, ImageOps
 import os
 from pathlib import Path
 
@@ -79,6 +79,16 @@ def optimize_images(
         except Exception as e:
             print(f"❌ Error procesando {filename}: {e}")
 
+def make_thumbnails(input_folder="optimized", output_folder="thumbs", width=400, quality=80):
+    """Small WebP versions used by the landing camera roll (displayed at ~200px wide)."""
+    output_path = Path(output_folder)
+    output_path.mkdir(exist_ok=True)
+    for input_path in sorted(Path(input_folder).glob("*.jpg")):
+        img = ImageOps.exif_transpose(Image.open(input_path))
+        img.thumbnail((width, width * 10), Image.Resampling.LANCZOS)
+        img.convert("RGB").save(output_path / f"{input_path.stem}.webp", "WEBP", quality=quality)
+        print(f"thumb: {input_path.stem}.webp")
+
 # ========== EJEMPLOS DE USO ==========
 
 # Ejemplo 1: Optimizar todas las imágenes con calidad 75%
@@ -103,3 +113,4 @@ if __name__ == "__main__":
         file_range=(1, 110),   # Procesar del 1.jpg al 10.jpg
         # max_size=(1920, 1080)  # Opcional: redimensionar
     )
+    make_thumbnails()
