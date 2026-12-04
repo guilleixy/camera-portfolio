@@ -14,3 +14,16 @@
   display: flex;
   flex-direction: column;
 }
+
+.rolling {
+  animation: roll var(--roll-duration) linear infinite;
+}
+
+@keyframes roll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--roll-distance), 0);
+  }
+}
