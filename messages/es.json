@@ -153,10 +153,5 @@
   },
   "LocaleSwitcher": {
     "locale": "{locale, select, es {🇪🇸 Spanish} en {🇺🇸 English} other {Unknown}}"
-  },
-  "CookieBanner": {
-    "title": "Aviso de cookies",
-    "message": "Este sitio utiliza cookies y tecnologías similares para analizar el uso de la web.",
-    "dismiss": "Entendido"
   }
 }

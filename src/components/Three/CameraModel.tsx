@@ -14,7 +14,6 @@ import { CARDS } from "@/content/cards";
 import { useSDCardModelStore } from "@/store/useSDCardModelStore";
 import { useCameraStore } from "@/store/useCameraStore";
 import { useCardStore } from "@/store/useCardStore";
-import posthog from "posthog-js";
 const CameraModel: React.FC<{
   t: CardsTranslator;
 }> = ({ t }) => {
@@ -116,7 +115,6 @@ const CameraModel: React.FC<{
   const selectCard = (event: any, nextCard: number) => {
     event.stopPropagation();
     playClickSound();
-    posthog.capture("portfolio_card_selected", { card_index: nextCard });
     changeSDWithSounds(nextCard);
   };
 
@@ -128,12 +126,6 @@ const CameraModel: React.FC<{
     if (nextSlide < 0 || nextSlide >= slidesCount) return;
 
     playClickSound();
-    posthog.capture("portfolio_slide_navigated", {
-      card_index: card,
-      direction,
-      from_slide: slide,
-      to_slide: nextSlide,
-    });
     setSlide(nextSlide);
   };
 

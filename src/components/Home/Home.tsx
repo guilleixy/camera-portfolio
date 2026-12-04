@@ -14,7 +14,6 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCardStore } from "@/store/useCardStore";
 import { RESUME_URL } from "@/lib/site";
-import posthog from "posthog-js";
 
 const Scene = dynamic(() => import("@/components/Three/Scene"), {
   ssr: false,
@@ -129,10 +128,6 @@ export default function Home() {
   const handleStart = () => {
     if (!headerRef.current || !cameraRollRef.current) return;
 
-    posthog.capture("portfolio_experience_started", {
-      experience: "desktop_camera",
-    });
-
     gsap.to(headerRef.current, {
       opacity: 0,
       y: -headerRef.current?.offsetHeight,
@@ -183,9 +178,6 @@ export default function Home() {
             href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() =>
-              posthog.capture("resume_opened", { placement: "desktop" })
-            }
           >
             {t("resume")}
           </a>

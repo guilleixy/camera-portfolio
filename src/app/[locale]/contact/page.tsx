@@ -32,22 +32,19 @@ function Contact() {
       <ul>
         <li>
           <div>e-mail:</div>
-          <ContactLink channel="email" href="mailto:guillermobernallou@gmail.com">
+          <ContactLink href="mailto:guillermobernallou@gmail.com">
             guillermobernallou@gmail.com
           </ContactLink>
         </li>
         <li>
           <div>linkedin:</div>
-          <ContactLink
-            channel="linkedin"
-            href="https://linkedin.com/in/guillermo-bernal-lou/"
-          >
+          <ContactLink href="https://linkedin.com/in/guillermo-bernal-lou/">
             linkedin.com/in/guillermo-bernal-lou/
           </ContactLink>
         </li>
         <li>
           <div>github:</div>
-          <ContactLink channel="github" href="https://github.com/guilleixy">
+          <ContactLink href="https://github.com/guilleixy">
             github.com/guilleixy
           </ContactLink>
         </li>

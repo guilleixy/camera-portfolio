@@ -5,11 +5,9 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { preconnect } from "react-dom";
 import { routing } from "@/i18n/routing";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import CookieBanner from "@/components/Three/CookieBanner";
 import { SITE_URL, localizedAlternates } from "@/lib/site";
 
 const clashDisplayFont = localFont({
@@ -102,19 +100,11 @@ export default async function RootLayout({ children, params }: Props) {
   }
   setRequestLocale(locale);
 
-  const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST;
-  if (posthogHost) {
-    preconnect(posthogHost);
-    // PostHog serves its lazy-loaded scripts from "<region>-assets.i.posthog.com"
-    preconnect(posthogHost.replace(/^https:\/\/(\w+)\.i\./, "https://$1-assets.i."));
-  }
-
   return (
     <html lang={locale}>
       <body className={`${clashDisplayFont.variable} ${lcdFont.variable}`}>
         <NextIntlClientProvider>
           {children}
-          <CookieBanner />
           <Analytics />
           <SpeedInsights />
         </NextIntlClientProvider>

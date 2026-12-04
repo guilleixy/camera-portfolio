@@ -2,7 +2,6 @@ import { useTranslations, useLocale } from "next-intl";
 import LocaleSwitcher from "../Locale/LocaleSwitcher";
 import styles from "./MobileContent.module.css";
 import { useState, useEffect } from "react";
-import posthog from "posthog-js";
 import { Link } from "@/i18n/navigation";
 import { RESUME_URL } from "@/lib/site";
 
@@ -59,9 +58,6 @@ export default function MobileContent() {
             href={RESUME_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() =>
-              posthog.capture("resume_opened", { placement: "mobile" })
-            }
           >
             {t("resume")}
           </a>
