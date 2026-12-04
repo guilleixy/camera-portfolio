@@ -4,6 +4,12 @@ import { CARDS, type Block, type Slide } from "@/content/cards";
 
 export type CardsTranslator = (key: string) => string;
 
+/**
+ * The screen is laid out at 196×131 CSS px but rendered at this multiple so
+ * browsers rasterize the text sharply; CameraModel divides its scale by it.
+ */
+export const SCREEN_RESOLUTION = 4;
+
 const isVideo = (src: string) => src.endsWith(".mp4");
 
 function Media({ src }: { src: string }) {
@@ -57,9 +63,9 @@ function SlideView({ slide, t }: { slide: Slide; t: (key: string) => string }) {
 
 function BlockView({ block, t }: { block: Block; t: (key: string) => string }) {
   if ("title" in block)
-    return <h3 className={styles.textUpscaledY}>{t(block.title)}</h3>;
+    return <h3>{t(block.title)}</h3>;
   if ("text" in block)
-    return <p className={styles.textUpscaledY}>{t(block.text)}</p>;
+    return <p>{t(block.text)}</p>;
   const Widget = block.widget;
   return <Widget />;
 }
@@ -77,18 +83,7 @@ export function ScreenContent({
   const content = current?.slides[slide];
 
   return (
-    <section className={styles.root}>
-      <svg style={{ position: "absolute", width: 0, height: 0 }}>
-        <defs>
-          <filter id="pixelate" x="0%" y="0%" width="100%" height="100%">
-            <feFlood x="0.3" y="0.3" height="0.2" width="0.2" />
-            <feComposite width="0.5" height="0.5" />
-            <feTile result="a" />
-            <feComposite in="SourceGraphic" in2="a" operator="in" />
-            <feMorphology operator="dilate" radius="0.2" />
-          </filter>
-        </defs>
-      </svg>
+    <section className={styles.root} style={{ zoom: SCREEN_RESOLUTION }}>
       {content && (
         <SlideView
           slide={content}
@@ -98,6 +93,8 @@ export function ScreenContent({
       <div className={styles.pagination}>
         {current ? `${slide + 1}/${current.slides.length}` : null}
       </div>
+      <div className={styles.lcdGrid} aria-hidden="true" />
+      <div className={styles.glass} aria-hidden="true" />
     </section>
   );
 }

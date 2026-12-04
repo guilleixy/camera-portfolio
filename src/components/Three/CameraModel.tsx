@@ -7,6 +7,7 @@ import { useCameraModelStore } from "@/store/useCameraModelStore";
 import { useFrame } from "@react-three/fiber";
 import {
   ScreenContent,
+  SCREEN_RESOLUTION,
   type CardsTranslator,
 } from "./ScreenContent/ScreenContent";
 import { CARDS } from "@/content/cards";
@@ -386,7 +387,7 @@ const CameraModel: React.FC<{
                       -42,
                     ]}
                     rotation={[0, Math.PI, 0]}
-                    scale={[20, 20, 20]}
+                    scale={20 / SCREEN_RESOLUTION}
                     transform
                     occlude={true}
                     distanceFactor={0}

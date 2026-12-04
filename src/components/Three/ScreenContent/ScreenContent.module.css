@@ -1,27 +1,41 @@
+/*
+ * Camera LCD. Lengths are in screen space (196×131) and get multiplied by
+ * SCREEN_RESOLUTION through `zoom`, so every effect lands on real pixels.
+ */
+
 .root {
-    /* height: 125px;
-  width: 190px; */
+    position: relative;
     height: 131px;
     width: 196px;
     border-radius: 4px;
-    color: white;
-    font-size: 0.4rem;
     overflow: hidden;
-    --aberration-offset: 0.005rem;
-    --aberration-bleed: var(--override-aberration-bleed, 0.02rem);
-    --aberration-opacity: var(--override-aberration-opacity, 0.6);
-    --color: 247, 247, 225;
-    --override-aberration-opacity: 0.6;
-    /* filter: url(#pixelate); */
+    background-color: #050605;
+    color: #f3f6ec;
+    font-family: var(--font-lcd), monospace;
+    font-size: 6.2px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased;
+    /* Chromatic fringes, dark OSD outline and a soft backlight bloom */
+    text-shadow:
+        -0.3px 0 0 rgba(255, 50, 70, 0.55),
+        0.3px 0 0 rgba(60, 210, 255, 0.55),
+        0 0 0.6px rgba(0, 0, 0, 0.95),
+        0.4px 0.4px 0 rgba(0, 0, 0, 0.7),
+        0 0 2.5px rgba(230, 245, 255, 0.35);
+}
+
+.root h3 {
+    font-size: 1.2em;
+    font-weight: 400;
 }
 
 .pagination {
     position: absolute;
     bottom: 4px;
     right: 6px;
-    font-size: 0.35rem;
+    font-size: 5.6px;
     z-index: 5;
-    transform: scaleY(1.3);
 }
 
 .basicSlide {
@@ -65,58 +79,6 @@
     max-width: 100%;
 }
 
-/* .root::before {
-  content: "";
-  position: absolute;
-  display: flex;
-  inset: 0;
-  mix-blend-mode: overlay;
-  z-index: 3;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='6' numOctaves='6' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  pointer-events: none;
-  background-repeat: repeat;
-} */
-
-.root {
-    text-shadow:
-        calc(var(--aberration-offset) * 3) 0 var(--aberration-bleed)
-            rgba(0, 0, 255, var(--aberration-opacity)),
-        calc(-3 * var(--aberration-offset)) 0 var(--aberration-bleed)
-            rgba(255, 0, 0, var(--aberration-opacity)),
-        calc(2 * var(--aberration-offset)) 0 var(--aberration-bleed)
-            rgba(0, 255, 0, var(--aberration-opacity)),
-        calc(-2 * var(--aberration-offset)) 0 var(--aberration-bleed)
-            rgba(255, 0, 255, var(--aberration-opacity));
-    font-family: var(--roboto-mono);
-    font-weight: 300;
-}
-
-.root::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-        radial-gradient(circle, rgba(255, 0, 0, 0.15) 33%, transparent 33%),
-        radial-gradient(circle, rgba(0, 255, 0, 0.15) 33%, transparent 33%),
-        radial-gradient(circle, rgba(0, 0, 255, 0.15) 33%, transparent 33%);
-    background-size:
-        0.6px 0.6px,
-        0.6px 0.6px,
-        0.6px 0.6px;
-    background-position:
-        0 0,
-        0.2px 0,
-        0.4px 0;
-    pointer-events: none;
-    z-index: 10;
-    opacity: 0.4;
-    mix-blend-mode: screen;
-}
-
-.textUpscaledY {
-    transform: scaleY(1.3);
-}
-
 .snapchatBar {
     background-color: rgba(0, 0, 0, 0.6);
     text-align: center;
@@ -125,5 +87,63 @@
     padding: 1px 2px;
     bottom: 4px;
     left: 0px;
-    transform: scaleY(1.3);
+}
+
+/*
+ * Pixel matrix. One tile = one LCD pixel (0.75px here = 3 device pixels after
+ * zoom) with soft edges, which avoids moiré when the screen is scaled by the
+ * 3D transform. The tile centres carry a faint backlight so the matrix also
+ * shows on dark backgrounds, and the layer is promoted so it composites over
+ * <video> elements too.
+ */
+.lcdGrid {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    transform: translateZ(0);
+    background-image:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.24),
+            rgba(255, 255, 255, 0.035) 40%,
+            rgba(255, 255, 255, 0.035) 60%,
+            rgba(0, 0, 0, 0.24)
+        ),
+        linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.18),
+            rgba(255, 80, 80, 0.07) 20%,
+            rgba(80, 255, 80, 0.07) 50%,
+            rgba(80, 80, 255, 0.07) 80%,
+            rgba(0, 0, 0, 0.18)
+        );
+    background-size:
+        100% 0.75px,
+        0.75px 100%;
+    /* Backlight falls off towards the edges */
+    box-shadow:
+        inset 0 0 6px rgba(0, 0, 0, 0.55),
+        inset 0 0 1px rgba(0, 0, 0, 0.8);
+}
+
+/* Protective glass: scratches, dust and a diagonal reflection */
+.glass {
+    position: absolute;
+    inset: 0;
+    z-index: 21;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    transform: translateZ(0);
+    opacity: 0.32;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 196 131' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M8 22 Q62 36 118 27' stroke-width='.22' opacity='.22'/%3E%3Cpath d='M138 6 L181 63' stroke-width='.18' opacity='.18'/%3E%3Cpath d='M26 103 Q84 92 158 113' stroke-width='.25' opacity='.16'/%3E%3Cpath d='M161 93 L171 122' stroke-width='.3' opacity='.22'/%3E%3Cpath d='M68 48 L77 57' stroke-width='.3' opacity='.25'/%3E%3Cpath d='M98 72 Q121 65 143 73' stroke-width='.15' opacity='.18'/%3E%3Cpath d='M182 28 Q188 50 185 72' stroke-width='.2' opacity='.15'/%3E%3Cpath d='M15 62 L31 57' stroke-width='.25' opacity='.2'/%3E%3Cpath d='M44 8 Q49 30 41 51' stroke-width='.15' opacity='.12'/%3E%3Cpath d='M120 98 L133 96' stroke-width='.35' opacity='.2'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='57' cy='83' r='.35' opacity='.3'/%3E%3Ccircle cx='149' cy='41' r='.25' opacity='.3'/%3E%3Ccircle cx='91' cy='17' r='.3' opacity='.25'/%3E%3Ccircle cx='173' cy='108' r='.4' opacity='.2'/%3E%3Ccircle cx='22' cy='118' r='.3' opacity='.25'/%3E%3C/g%3E%3C/svg%3E")
+            center / 100% 100% no-repeat,
+        linear-gradient(
+            118deg,
+            transparent 28%,
+            rgba(255, 255, 255, 0.11) 40%,
+            rgba(255, 255, 255, 0.03) 52%,
+            transparent 60%
+        );
 }
