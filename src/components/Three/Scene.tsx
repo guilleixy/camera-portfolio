@@ -16,7 +16,7 @@ export default function Scene({ visible }: { visible: boolean }) {
         <Suspense fallback={null}>
           <Camera />
           <Environment
-            files="/models/potsdamer_platz_1k.hdr"
+            files="/models/potsdamer_platz_512.hdr"
             backgroundIntensity={0}
             environmentIntensity={0.7}
           />
