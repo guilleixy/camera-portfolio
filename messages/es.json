@@ -12,6 +12,7 @@
   },
   "General": {
     "startCTA": "¡click para empezar!",
+    "tapCTA": "¡toca para empezar!",
     "backButton": "volver",
     "timeIn": "Hora en zaragoza:",
     "about": "sobre mi",
@@ -59,7 +60,8 @@
       "Slides": {
         "0": {
           "presentation": "¡Hola! Soy Guille :)",
-          "controls": "Para moverte entre diapositivas, usa las flechas a tu derecha."
+          "controls": "Para moverte entre diapositivas, usa las flechas a tu derecha.",
+          "controlsTouch": "Para moverte entre diapositivas, desliza el dedo sobre la pantalla."
         },
         "1": {
           "controls": "Puedes seleccionar la tarjeta SD con los botones debajo de la pantalla. Cada SD tiene temas diferentes."

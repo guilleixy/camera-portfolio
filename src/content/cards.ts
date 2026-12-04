@@ -11,7 +11,8 @@ import LastPlayedGame from "@/components/Stats/GameStats/LastPlayedGame";
 
 export type Block =
   | { title: string }
-  | { text: string }
+  /** `touchText` replaces `text` on touch screens (no arrow keys to point at). */
+  | { text: string; touchText?: string }
   | { widget: ComponentType };
 
 export type Slide =
@@ -70,7 +71,7 @@ export const CARDS: Card[] = [
   {
     messages: "Intro",
     slides: [
-      bg(roll(90), 0.4, [title("0.presentation"), text("0.controls")]),
+      bg(roll(90), 0.4, [title("0.presentation"), { text: "0.controls", touchText: "0.controlsTouch" }]),
       bg(roll(86), 0.45, [text("1.controls")]),
     ],
   },

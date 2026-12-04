@@ -7,9 +7,10 @@ import { useCameraModelStore } from "@/store/useCameraModelStore";
 import { useFrame } from "@react-three/fiber";
 import {
   ScreenContent,
-  SCREEN_RESOLUTION,
+  useScreenResolution,
   type CardsTranslator,
 } from "./ScreenContent/ScreenContent";
+import screenStyles from "./ScreenContent/ScreenContent.module.css";
 import { CARDS } from "@/content/cards";
 import { useSDCardModelStore } from "@/store/useSDCardModelStore";
 import { useCameraStore } from "@/store/useCameraStore";
@@ -22,6 +23,9 @@ import {
   springTo,
   type Tween,
 } from "./motion";
+/** Horizontal CSS px a swipe on the screen must cover to change slide. */
+const SWIPE_MIN_DISTANCE = 30;
+
 const CameraModel: React.FC<{
   t: CardsTranslator;
 }> = ({ t }) => {
@@ -47,6 +51,7 @@ const CameraModel: React.FC<{
   const screenRef = useRef<Mesh>(null);
 
   const { card, setCard } = useCardStore();
+  const screenResolution = useScreenResolution();
   const [slide, setSlide] = useState(0);
 
   const clickSoundRef = useRef<HTMLAudioElement>(null);
@@ -126,8 +131,7 @@ const CameraModel: React.FC<{
     changeSDWithSounds(nextCard);
   };
 
-  const navigateSlide = (event: any, direction: "next" | "previous") => {
-    event.stopPropagation();
+  const goToSlide = (direction: "next" | "previous") => {
     const nextSlide = direction === "next" ? slide + 1 : slide - 1;
 
     const slidesCount = CARDS[card]?.slides.length ?? 0;
@@ -135,6 +139,29 @@ const CameraModel: React.FC<{
 
     playClickSound();
     setSlide(nextSlide);
+  };
+
+  const navigateSlide = (event: any, direction: "next" | "previous") => {
+    event.stopPropagation();
+    goToSlide(direction);
+  };
+
+  // Swiping across the screen changes slide: on phones the arrow buttons are
+  // out of frame, so this is how slides are navigated there.
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const handleScreenTouchStart = (event: React.TouchEvent) => {
+    const touch = event.touches[0];
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+  const handleScreenTouchEnd = (event: React.TouchEvent) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_MIN_DISTANCE || Math.abs(dx) < Math.abs(dy)) return;
+    goToSlide(dx < 0 ? "next" : "previous");
   };
 
   const handleButton1Click = (event: any) => selectCard(event, 1);
@@ -408,17 +435,24 @@ const CameraModel: React.FC<{
                       -42,
                     ]}
                     rotation={[0, Math.PI, 0]}
-                    scale={20 / SCREEN_RESOLUTION}
+                    scale={20 / screenResolution}
                     transform
                     occlude={true}
                     distanceFactor={0}
                     zIndexRange={[100, 0]}
                   >
-                    <ScreenContent
-                      slide={slide}
-                      card={card}
-                      t={t}
-                    />
+                    <div
+                      className={screenStyles.touchArea}
+                      onTouchStart={handleScreenTouchStart}
+                      onTouchEnd={handleScreenTouchEnd}
+                    >
+                      <ScreenContent
+                        slide={slide}
+                        card={card}
+                        t={t}
+                        resolution={screenResolution}
+                      />
+                    </div>
                   </Html>
                 </group>
               );

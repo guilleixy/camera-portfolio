@@ -1,6 +1,6 @@
 /*
  * Camera LCD. Lengths are in screen space (196×131) and get multiplied by
- * SCREEN_RESOLUTION through `zoom`, so every effect lands on real pixels.
+ * the screen resolution (ScreenContent.tsx) through `zoom`, so every effect lands on real pixels.
  */
 
 .root {
@@ -146,4 +146,25 @@
             rgba(255, 255, 255, 0.03) 52%,
             transparent 60%
         );
+}
+
+/* Wraps the screen in CameraModel to catch swipes; the browser must not turn
+   them into scrolling, page navigation or pull-to-refresh. */
+.touchArea {
+    touch-action: none;
+}
+
+/* Text variants for mouse vs. touch screens */
+.touchOnly {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .pointerOnly {
+        display: none;
+    }
+
+    .touchOnly {
+        display: block;
+    }
 }

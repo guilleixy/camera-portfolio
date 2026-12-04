@@ -80,21 +80,32 @@
   padding: 0 0.5rem;
 }
 
-/* Both layouts are server-rendered; keep the breakpoint in sync with MOBILE_QUERY in useIsMobile.ts */
-.desktopOnly {
-  display: contents;
+/* Call to action under the name, for touch screens (desktop shows it on the
+   custom cursor). Keep the breakpoint in sync with MOBILE_QUERY in useIsMobile.ts */
+.tapCTA {
+  display: none;
+  font-size: 1.1rem;
+  transition: opacity 0.8s ease-out;
 }
 
-.mobileOnly {
-  display: none;
+.tapCTA.loading {
+  opacity: 0;
 }
 
 @media (max-width: 767.98px) {
-  .desktopOnly {
-    display: none;
+  .tapCTA {
+    display: block;
   }
 
-  .mobileOnly {
-    display: contents;
+  .links {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .links a {
+    font-size: 1rem;
   }
 }

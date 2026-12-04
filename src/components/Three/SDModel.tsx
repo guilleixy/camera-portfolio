@@ -1,8 +1,10 @@
 import React, { useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { Group } from "three";
+import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useSDCardModelStore } from "../../store/useSDCardModelStore";
+import { SHOTS, shotPosition } from "./Camera";
 import {
   clamp01,
   easeOutCubic,
@@ -12,11 +14,14 @@ import {
 } from "./motion";
 
 const SD_IN_Y = 40;
+/** Shallowest drop; enough on wide screens. */
 const SD_OUT_Y = -80;
+/** Half the card's height (scaled) plus some margin past the frame's edge. */
+const SD_OUT_MARGIN = 22;
 
 // Eject: the slot spring kicks the card out and it then falls out of frame,
 // tipping a little as it goes.
-const EJECT_TIME = 0.28;
+const EJECT_TIME = 0.28; // for the shallowest drop; longer drops take longer
 const EJECT_KICK = 0.35;
 const EJECT_TILT = -0.18;
 
@@ -27,9 +32,28 @@ const INSERT_CLICK_TIME = 0.09;
 const INSERT_OVERSHOOT = 4;
 const INSERT_STRAIGHTEN = 0.6; // share of the push spent levelling the card
 
+/**
+ * Where the card must fall to so it leaves the zoomed-out shot entirely: on
+ * tall screens that shot backs away and shows much more below the camera.
+ */
+function sdOutY(fov: number, aspect: number) {
+  const camera = shotPosition(SHOTS.backZoomOut, fov, aspect);
+  const halfHeight = Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+  // The card falls in the z = 0 plane
+  const frameBottom = camera.y - halfHeight * Math.abs(camera.z);
+  return Math.min(SD_OUT_Y, frameBottom - SD_OUT_MARGIN);
+}
+
+/** Falls take longer the further they go, as under gravity. */
+const ejectTime = (from: number, to: number) =>
+  EJECT_TIME * Math.sqrt(Math.abs(to - from) / (SD_IN_Y - SD_OUT_Y));
+
 function sdY(tween: Tween, elapsed: number, ejecting: boolean) {
   if (ejecting) {
-    const p = kickAndFall(clamp01(elapsed / EJECT_TIME), EJECT_KICK);
+    const p = kickAndFall(
+      clamp01(elapsed / ejectTime(tween.from, tween.to)),
+      EJECT_KICK,
+    );
     return tween.from + (tween.to - tween.from) * p;
   }
   const pushedY = tween.to + INSERT_OVERSHOOT;
@@ -57,7 +81,10 @@ export default function SDModel() {
     const lerpFactor = 1 - Math.exp(-12 * safeDelta);
     const now = state.clock.elapsedTime;
     const ejecting = !!animations.changeSD;
-    const targetY = ejecting ? SD_OUT_Y : SD_IN_Y;
+    const camera = state.camera as THREE.PerspectiveCamera;
+    const targetY = ejecting
+      ? sdOutY(camera.fov, state.size.width / state.size.height)
+      : SD_IN_Y;
 
     if (ejecting !== prevChangeSDRef.current) {
       prevChangeSDRef.current = ejecting;
@@ -73,7 +100,7 @@ export default function SDModel() {
       // Euler order), so it tips sideways as it falls and levels on the way in.
       sd.rotation.y = ejecting
         ? tiltFromRef.current +
-          EJECT_TILT * clamp01(elapsed / EJECT_TIME) ** 2
+          EJECT_TILT * clamp01(elapsed / ejectTime(tween.from, tween.to)) ** 2
         : tiltFromRef.current *
           (1 - easeOutCubic(clamp01(elapsed / (INSERT_PUSH_TIME * INSERT_STRAIGHTEN))));
     } else {

@@ -1,14 +1,45 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./ScreenContent.module.css";
 import { CARDS, type Block, type Slide } from "@/content/cards";
 
 export type CardsTranslator = (key: string) => string;
 
 /**
- * The screen is laid out at 196×131 CSS px but rendered at this multiple so
- * browsers rasterize the text sharply; CameraModel divides its scale by it.
+ * The screen is laid out at 196×131 CSS px but rendered at a multiple of that
+ * (its resolution) so browsers rasterize the text sharply; CameraModel divides
+ * its scale by it.
  */
-export const SCREEN_RESOLUTION = 4;
+const SCREEN_WIDTH = 196;
+const BASE_RESOLUTION = 4;
+const MAX_RESOLUTION = 8;
+/** Share of a portrait viewport's width the screen fills (see Camera.tsx). */
+const PORTRAIT_SCREEN_SHARE = 0.86;
+
+/**
+ * Enough resolution for the screen to cover its device pixels without being
+ * upscaled. That only goes past the base on portrait screens, where it fills
+ * the width of a high-density phone display.
+ */
+function getScreenResolution() {
+  const { innerWidth, innerHeight, devicePixelRatio } = window;
+  if (innerWidth >= innerHeight) return BASE_RESOLUTION;
+  const devicePx = innerWidth * PORTRAIT_SCREEN_SHARE * devicePixelRatio;
+  return Math.min(
+    MAX_RESOLUTION,
+    Math.max(BASE_RESOLUTION, Math.ceil(devicePx / SCREEN_WIDTH)),
+  );
+}
+
+/** Client-only (the 3D scene is never server-rendered). */
+export function useScreenResolution() {
+  const [resolution, setResolution] = useState(getScreenResolution);
+  useEffect(() => {
+    const update = () => setResolution(getScreenResolution());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return resolution;
+}
 
 const isVideo = (src: string) => src.endsWith(".mp4");
 
@@ -64,8 +95,15 @@ function SlideView({ slide, t }: { slide: Slide; t: (key: string) => string }) {
 function BlockView({ block, t }: { block: Block; t: (key: string) => string }) {
   if ("title" in block)
     return <h3>{t(block.title)}</h3>;
-  if ("text" in block)
-    return <p>{t(block.text)}</p>;
+  if ("text" in block) {
+    if (!block.touchText) return <p>{t(block.text)}</p>;
+    return (
+      <>
+        <p className={styles.pointerOnly}>{t(block.text)}</p>
+        <p className={styles.touchOnly}>{t(block.touchText)}</p>
+      </>
+    );
+  }
   const Widget = block.widget;
   return <Widget />;
 }
@@ -74,16 +112,19 @@ export function ScreenContent({
   card,
   slide,
   t,
+  resolution,
 }: {
   card: number;
   slide: number;
   t: CardsTranslator;
+  /** From useScreenResolution. */
+  resolution: number;
 }) {
   const current = CARDS[card];
   const content = current?.slides[slide];
 
   return (
-    <section className={styles.root} style={{ zoom: SCREEN_RESOLUTION }}>
+    <section className={styles.root} style={{ zoom: resolution }}>
       {content && (
         <SlideView
           slide={content}

@@ -7,7 +7,6 @@ import gsap from "gsap";
 import { useCameraModelStore } from "@/store/useCameraModelStore";
 import { useCameraStore } from "@/store/useCameraStore";
 import { useSDCardModelStore } from "@/store/useSDCardModelStore";
-import MobileContent from "@/components/MobileContent/MobileContent";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import LocaleSwitcher from "@/components/Locale/LocaleSwitcher";
 import { useTranslations } from "next-intl";
@@ -33,7 +32,9 @@ export default function Home() {
   const cameraModelPlay = useCameraModelStore((s) => s.play);
   const cameraPlay = useCameraStore((s) => s.play);
   const sdCardModelPlay = useSDCardModelStore((s) => s.play);
+  // null until known on the client; the scene and camera roll wait for it
   const isMobile = useIsMobile();
+  const isLayoutKnown = isMobile !== null;
   const isDesktop = isMobile === false;
 
   // Loading screen: only the name is shown while the first photos decode and
@@ -45,16 +46,16 @@ export default function Home() {
   const markSceneReady = useCallback(() => setIsSceneReady(true), []);
   const markRollReady = useCallback(() => setIsRollReady(true), []);
   const isReady =
-    isDesktop && (isLoadingTimedOut || (isSceneReady && isRollReady));
+    isLayoutKnown && (isLoadingTimedOut || (isSceneReady && isRollReady));
 
   useEffect(() => {
-    if (!isDesktop) return;
+    if (!isLayoutKnown) return;
     const id = window.setTimeout(
       () => setIsLoadingTimedOut(true),
       MAX_LOADING_MS,
     );
     return () => window.clearTimeout(id);
-  }, [isDesktop]);
+  }, [isLayoutKnown]);
 
   const t = useTranslations("General");
   const { setCard } = useCardStore();
@@ -75,12 +76,13 @@ export default function Home() {
     isReadyRef.current = isReady;
     if (!isReady) return;
     const header = headerRef.current;
-    if (header) header.style.cursor = "none";
+    // Touch screens have no cursor to swap for the custom one
+    if (header && isDesktop) header.style.cursor = "none";
     showCursor();
     return () => {
       if (header) header.style.cursor = "";
     };
-  }, [isReady, showCursor]);
+  }, [isReady, isDesktop, showCursor]);
 
   useEffect(() => {
     if (!isDesktop) return;
@@ -156,42 +158,41 @@ export default function Home() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.desktopOnly}>
-        <div className={styles.header} ref={headerRef} onClick={handleStart}>
-          <h1>guillermo bernal</h1>
-        </div>
-        {isDesktop && !isWebStarted && (
-          <CameraRoll
-            containerRef={cameraRollRef}
-            revealed={isReady}
-            onReady={markRollReady}
-          />
-        )}
-        {isDesktop && (
-          <div ref={customCursorRef} className={styles.cursor}>
-            {t("startCTA")}
-          </div>
-        )}
-        {isDesktop && (
-          <Scene visible={isSceneVisible} onReady={markSceneReady} />
-        )}
-        <div className={`${styles.links} ${isReady ? "" : styles.loading}`}>
-          <LocaleSwitcher />
-          <a
-            href={RESUME_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("resume")}
-          </a>
-          <Link href="/contact">{t("contact")}</Link>
-          <a href={BLOG_URL} rel="me">
-            {t("blog")}
-          </a>
-        </div>
+      <div className={styles.header} ref={headerRef} onClick={handleStart}>
+        <h1>guillermo bernal</h1>
+        {/* Phones have no custom cursor carrying the call to action */}
+        <p className={`${styles.tapCTA} ${isReady ? "" : styles.loading}`}>
+          {t("tapCTA")}
+        </p>
       </div>
-      <div className={styles.mobileOnly}>
-        <MobileContent />
+      {isLayoutKnown && !isWebStarted && (
+        <CameraRoll
+          containerRef={cameraRollRef}
+          revealed={isReady}
+          onReady={markRollReady}
+        />
+      )}
+      {isDesktop && (
+        <div ref={customCursorRef} className={styles.cursor}>
+          {t("startCTA")}
+        </div>
+      )}
+      {isLayoutKnown && (
+        <Scene visible={isSceneVisible} onReady={markSceneReady} />
+      )}
+      <div className={`${styles.links} ${isReady ? "" : styles.loading}`}>
+        <LocaleSwitcher />
+        <a
+          href={RESUME_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("resume")}
+        </a>
+        <Link href="/contact">{t("contact")}</Link>
+        <a href={BLOG_URL} rel="me">
+          {t("blog")}
+        </a>
       </div>
     </div>
   );

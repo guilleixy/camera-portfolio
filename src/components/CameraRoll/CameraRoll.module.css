@@ -32,3 +32,15 @@
     transform: translate3d(0, var(--roll-distance), 0);
   }
 }
+
+/* Phones: two columns of narrower photos instead of four */
+@media (max-width: 767.98px) {
+  .column:nth-child(n + 3) {
+    display: none;
+  }
+
+  .column img {
+    width: 42vw;
+    height: auto;
+  }
+}
