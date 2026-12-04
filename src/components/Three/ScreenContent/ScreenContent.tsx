@@ -1,537 +1,80 @@
-import React, { JSX } from "react";
+import React from "react";
 import styles from "./ScreenContent.module.css";
-import { slidesLengths } from "../CameraModel";
-import LastPlayedSong from "@/components/Stats/SongStats/LastPlayedSong";
-import MostPlayedSong from "@/components/Stats/SongStats/MostPlayedSong";
-import TopArtists from "@/components/Stats/SongStats/TopArtists";
-import LastPlayedGame from "@/components/Stats/GameStats/LastPlayedGame";
+import { CARDS, type Block, type Slide } from "@/content/cards";
+
+export type CardsTranslator = (key: string) => string;
+
+const isVideo = (src: string) => src.endsWith(".mp4");
+
+function Media({ src }: { src: string }) {
+  return isVideo(src) ? (
+    <video src={src} autoPlay loop />
+  ) : (
+    <img src={src} alt="" />
+  );
+}
+
+function SlideView({ slide, t }: { slide: Slide; t: (key: string) => string }) {
+  const caption =
+    slide.kind !== "background" && slide.caption ? (
+      <div className={styles.snapchatBar}>{t(slide.caption)}</div>
+    ) : null;
+
+  switch (slide.kind) {
+    case "background":
+      return (
+        <article
+          className={styles.basicSlide}
+          style={{
+            backgroundImage: `linear-gradient(rgba(0,0,0,${slide.overlay}), rgba(0,0,0,${slide.overlay})), url('${slide.image}')`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            gap: slide.gap,
+          }}
+        >
+          {slide.blocks.map((block, i) => (
+            <BlockView key={i} block={block} t={t} />
+          ))}
+        </article>
+      );
+    case "square":
+      return (
+        <article className={styles.squareImageSlide}>
+          <Media src={slide.src} />
+          {caption}
+        </article>
+      );
+    case "photo":
+      return (
+        <article className={styles.imageSlide}>
+          <img src={slide.src} alt="" />
+          {caption}
+        </article>
+      );
+  }
+}
+
+function BlockView({ block, t }: { block: Block; t: (key: string) => string }) {
+  if ("title" in block)
+    return <h3 className={styles.textUpscaledY}>{t(block.title)}</h3>;
+  if ("text" in block)
+    return <p className={styles.textUpscaledY}>{t(block.text)}</p>;
+  const Widget = block.widget;
+  return <Widget />;
+}
 
 export function ScreenContent({
   card,
   slide,
-  translations,
+  t,
 }: {
   card: number;
   slide: number;
-  translations: any;
+  t: CardsTranslator;
 }) {
-  const SCREEN_CONTENT: Record<number, Record<number, JSX.Element>> = {
-    0: {
-      0: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.40), rgba(0,0,0,0.40)), url('/images/camera_roll/optimized/90.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <h3 className={styles.textUpscaledY}>
-            {translations.introSlide0Title}
-          </h3>
-          <p className={styles.textUpscaledY}>
-            {translations.introSlide0Controls}
-          </p>
-        </article>
-      ),
-      1: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/86.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.introSlide1Controls}
-          </p>
-        </article>
-      ),
-    },
-    1: {
-      0: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url('/images/camera_roll/optimized/67.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>{translations.card0Slide0Text}</p>
-        </article>
-      ),
-      1: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/31.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>{translations.card0Slide1Text}</p>
-        </article>
-      ),
-      2: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/1.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>{translations.card0Slide2Text}</p>
-        </article>
-      ),
-      3: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/91.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards0Slide3Text}
-          </p>
-        </article>
-      ),
-      4: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/3.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards0Slide4Text}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards0Slide4lastSongText}
-          </p>
-          <LastPlayedSong />
-          <p className={styles.textUpscaledY}>
-            {translations.cards0Slide4obssessionText}
-          </p>
-          <MostPlayedSong />
-        </article>
-      ),
-      5: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/66.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards0Slide5Text}
-          </p>
-          <TopArtists />
-        </article>
-      ),
-      6: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/camera_roll/optimized/25.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            gap: "0.3rem",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards0Slide6Text}
-          </p>
-          <LastPlayedGame />
-        </article>
-      ),
-    },
-    2: {
-      0: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/images/camera_roll/optimized/27.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <h3 className={styles.textUpscaledY}>
-            {translations.cards1Slide0Title}
-          </h3>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide0Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide0Text2}
-          </p>
-          {/* <p className={styles.textUpscaledY}>
-            {translations.cards1Slide0GithubCTA}
-            <a href="https://github.com/guilleixy" target="_blank">
-              Github
-            </a>
-            !
-          </p> */}
-        </article>
-      ),
-      1: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/71.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide1Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide1Text2}
-          </p>
-        </article>
-      ),
-      2: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('/images/camera_roll/optimized/108.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide2Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide2Text2}
-          </p>
-        </article>
-      ),
-      3: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/plotadvisor1.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide3Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide3Text2}
-          </p>
-        </article>
-      ),
-      4: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/plotadvisor2.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide4Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide4Text2}
-          </p>
-        </article>
-      ),
-      5: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/plotadvisor3.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide5Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide5Text2}
-          </p>
-        </article>
-      ),
-      6: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/images/projects/metroboard1.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide6Text}
-          </p>
-        </article>
-      ),
-      7: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/images/projects/metroboard2.webp')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide7Text1}
-          </p>
-        </article>
-      ),
-      8: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater1.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide8Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide8Text2}
-          </p>
-        </article>
-      ),
-      9: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater3.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide9Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide9Text2}
-          </p>
-        </article>
-      ),
-      10: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/projects/notjustwater2.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide10Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards1Slide10Text2}
-          </p>
-        </article>
-      ),
-      11: (
-        <article className={`${styles.squareImageSlide}`}>
-          <video src="/images/projects/notjustwaterdemo.mp4" autoPlay loop />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards1Slide11Text}
-          </div>
-        </article>
-      ),
-    },
-    3: {
-      0: (
-        <article
-          className={`${styles.basicSlide}`}
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('/images/camera_roll/optimized/2.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        >
-          <p className={styles.textUpscaledY}>
-            {translations.cards2Slide0Text1}
-          </p>
-          <p className={styles.textUpscaledY}>
-            {translations.cards2Slide0Text2}
-          </p>
-        </article>
-      ),
-      1: (
-        <article className={`${styles.squareImageSlide}`}>
-          <img src="/images/design/cartel_lleida.jpg" alt="" />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards2Slide1Text1}
-          </div>
-        </article>
-      ),
-      2: (
-        <article className={`${styles.squareImageSlide}`}>
-          <img src="/images/design/cartel_acoruña.jpg" alt="" />
-          {/* <div className={`${styles.snapchatBar}`}>
-            {translations.cards2Slide2Text1}
-          </div> */}
-        </article>
-      ),
-      3: (
-        <article className={`${styles.squareImageSlide}`}>
-          <img src="/images/design/cartel_gira.jpg" alt="" />
-          {/* <div className={`${styles.snapchatBar}`}>
-            {translations.cards2Slide3Text1}
-          </div> */}
-        </article>
-      ),
-      4: (
-        <article className={`${styles.squareImageSlide}`}>
-          <img src="/images/design/carretera_raw.jpg" alt="" />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards2Slide4Text1}
-          </div>
-        </article>
-      ),
-      5: (
-        <article className={`${styles.squareImageSlide}`}>
-          <video src="/images/design/canvas_carretera.mp4" autoPlay loop />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards2Slide5Text1}
-          </div>
-        </article>
-      ),
-      6: (
-        <article className={`${styles.squareImageSlide}`}>
-          <img src="/images/design/despersona.jpg" alt="" />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards2Slide6Text1}
-          </div>
-        </article>
-      ),
-      7: (
-        <article className={`${styles.squareImageSlide}`}>
-          <video src="/images/design/sample_despersona.mp4" autoPlay loop />
-        </article>
-      ),
-    },
-    4: {
-      0: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/110.jpg" alt="" />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards3Madrid2024}
-          </div>
-        </article>
-      ),
-      1: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/108.jpg" alt="" />
-        </article>
-      ),
-      2: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/109.jpg" alt="" />
-        </article>
-      ),
-      3: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/40.jpg" alt="" />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards3ACoruña2025}
-          </div>
-        </article>
-      ),
-      4: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/46.jpg" alt="" />
-        </article>
-      ),
-      5: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/43.jpg" alt="" />
-        </article>
-      ),
-      6: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/94.jpg" alt="" />
-          <div className={`${styles.snapchatBar}`}>
-            {translations.cards3Barcelona2025}
-          </div>
-        </article>
-      ),
-      7: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/104.jpg" alt="" />
-        </article>
-      ),
-      8: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/105.jpg" alt="" />
-        </article>
-      ),
-      9: (
-        <article className={styles.imageSlide}>
-          <img src="/images/camera_roll/optimized/99.jpg" alt="" />
-        </article>
-      ),
-    },
-  };
-  const content = SCREEN_CONTENT[card]?.[slide];
+  const current = CARDS[card];
+  const content = current?.slides[slide];
 
   return (
     <section className={styles.root}>
@@ -546,9 +89,14 @@ export function ScreenContent({
           </filter>
         </defs>
       </svg>
-      {content || <></>}
+      {content && (
+        <SlideView
+          slide={content}
+          t={(key) => t(`${current.messages}.Slides.${key}`)}
+        />
+      )}
       <div className={styles.pagination}>
-        {card !== 5 ? `${slide + 1}/${slidesLengths[card]}` : null}
+        {current ? `${slide + 1}/${current.slides.length}` : null}
       </div>
     </section>
   );

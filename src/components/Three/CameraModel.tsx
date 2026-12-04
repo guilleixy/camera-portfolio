@@ -5,15 +5,18 @@ import { Group, Mesh } from "three";
 import * as THREE from "three";
 import { useCameraModelStore } from "@/store/useCameraModelStore";
 import { useFrame } from "@react-three/fiber";
-import { ScreenContent } from "./ScreenContent/ScreenContent";
+import {
+  ScreenContent,
+  type CardsTranslator,
+} from "./ScreenContent/ScreenContent";
+import { CARDS } from "@/content/cards";
 import { useSDCardModelStore } from "@/store/useSDCardModelStore";
 import { useCameraStore } from "@/store/useCameraStore";
 import { useCardStore } from "@/store/useCardStore";
 import posthog from "posthog-js";
-export const slidesLengths: Array<number> = [2, 7, 12, 8, 10];
 const CameraModel: React.FC<{
-  translations: any;
-}> = ({ translations }) => {
+  t: CardsTranslator;
+}> = ({ t }) => {
   const { nodes, materials } = useGLTF("/models/canontestcajita12.glb");
 
   const cameraToggle = useCameraStore((s) => s.toggle);
@@ -21,7 +24,7 @@ const CameraModel: React.FC<{
   const cameraModelToggle = useCameraModelStore((s) => s.toggle);
 
   const cameraRef = useRef<Group>(null);
-  const cameraPivotRef = useRef<Group>(null); // Grupo para controlar el pivot de toda la cámara
+  const cameraPivotRef = useRef<Group>(null);
   const lensVorhang_1Ref = useRef<Mesh>(null);
   const lensVorhang_2Ref = useRef<Mesh>(null);
   const lens3_1Ref = useRef<Mesh>(null);
@@ -68,23 +71,19 @@ const CameraModel: React.FC<{
     cameraToggle("backZoomIn");
     cameraModelToggle("openCase");
 
-    // Sonido abrir cámara
     playSound(openCameraSoundRef);
 
     setTimeout(() => {
-      // SD Card OUT
       sdCardToggle("changeSD");
       playSound(sdCardOutSoundRef);
     }, 100);
 
     setTimeout(() => {
-      // SD Card IN
       sdCardToggle("changeSD");
       playSound(sdCardInSoundRef);
     }, 600);
 
     setTimeout(() => {
-      // Cerrar cámara
       cameraModelToggle("openCase");
       playSound(closeCameraSoundRef);
     }, 700);
@@ -110,7 +109,8 @@ const CameraModel: React.FC<{
     event.stopPropagation();
     const nextSlide = direction === "next" ? slide + 1 : slide - 1;
 
-    if (nextSlide < 0 || nextSlide >= slidesLengths[card]) return;
+    const slidesCount = CARDS[card]?.slides.length ?? 0;
+    if (nextSlide < 0 || nextSlide >= slidesCount) return;
 
     playClickSound();
     posthog.capture("portfolio_slide_navigated", {
@@ -160,7 +160,7 @@ const CameraModel: React.FC<{
   const tapaCerradaRotX = 0;
 
   useFrame((state, delta) => {
-    // Evitar picos extraños de lag (ej. cambiar de pestaña)
+    // Clamp delta to avoid jumps after lag spikes (e.g. switching tabs)
     const safeDelta = Math.min(delta, 0.1);
 
     const targetRotXTapa = animations.openCase
@@ -172,8 +172,7 @@ const CameraModel: React.FC<{
       const isClosing = !animations.openCase && curRotXTapa > tapaCerradaRotX;
 
       if (isClosing) {
-        // Interpolación lineal (LERP) independiente de FPS
-        // Antes era * 0.48 fijo. Con base a 60fps aproximados:
+        // Frame-rate independent lerp
         tapaRef.current.rotation.z = THREE.MathUtils.lerp(
           curRotXTapa,
           targetRotXTapa,
@@ -182,15 +181,14 @@ const CameraModel: React.FC<{
       } else {
         const diff = targetRotXTapa - curRotXTapa;
 
-        // Spring independiente de FPS
-        const springForce = diff * 800; // Ajustado para escala por segundo
-        const damping = 13; // Coeficiente de amortiguación por segundo
+        // Frame-rate independent spring
+        const springForce = diff * 800;
+        const damping = 13;
 
         if (!tapaRef.current.userData.velocity) {
           tapaRef.current.userData.velocity = 0;
         }
 
-        // Euler integration basada en delta
         tapaRef.current.userData.velocity +=
           (springForce - damping * tapaRef.current.userData.velocity) *
           safeDelta;
@@ -202,7 +200,6 @@ const CameraModel: React.FC<{
     if (cameraRef.current && animations.introRotation) {
       const curRotY = cameraRef.current.rotation.y;
       const targetRotY = 0;
-      // LERP independiente de FPS (antiguo * 0.2)
       cameraRef.current.rotation.y = THREE.MathUtils.lerp(
         curRotY,
         targetRotY,
@@ -210,7 +207,6 @@ const CameraModel: React.FC<{
       );
     }
 
-    // --- Objetivos Z de las lentes ---
     const targetZlens2 = animations.extendLens
       ? lens2RetraidoZ
       : lens2ExtendidoZ;
@@ -244,7 +240,6 @@ const CameraModel: React.FC<{
       lensVorhang_1Ref.current &&
       lensVorhang_2Ref.current
     ) {
-      // Factor de lerp unificado para todas las piezas basadas en el antiguo (* 0.12)
       const lerpFactor = 1 - Math.exp(-7.5 * safeDelta);
 
       lensInnenHuleRef.current.position.z = THREE.MathUtils.lerp(
@@ -350,17 +345,15 @@ const CameraModel: React.FC<{
   };
 
   return (
-    // Grupo pivot - controla el punto de rotación de toda la cámara
     <group
       ref={cameraPivotRef}
-      position={[100, 0, 0]} // Posición del pivot (ajusta según desde dónde quieres que rote)
+      position={[100, 0, 0]}
     >
-      {/* Grupo de la cámara - offset para compensar la posición del pivot */}
       <group
         rotation={[0, Math.PI, 0]}
         scale={0.5}
         ref={cameraRef}
-        position={[-100, 0, 0]} // Offset para compensar la posición del pivot
+        position={[-100, 0, 0]} // Offsets the pivot group
       >
         {Object.values(nodes)
           .filter((node: any) => node.type === "Mesh")
@@ -368,12 +361,10 @@ const CameraModel: React.FC<{
             const meshName = mesh.name;
             const ref = getRefForMesh(meshName);
             const clickHandler = getClickHandler(meshName);
-            // console.log(meshName);
-            // Caso especial para la pantalla
+            // The screen mesh hosts the HTML slide content
             if (meshName === "Korpus_7") {
               return (
                 <group key={mesh.uuid}>
-                  {/* Mesh original de la pantalla (opcional, puedes hacerla invisible) */}
                   <mesh
                     ref={ref}
                     geometry={mesh.geometry}
@@ -388,25 +379,23 @@ const CameraModel: React.FC<{
                     scale={mesh.scale}
                     visible={true}
                   />
-                  {/* HTML Content en la posición de la pantalla */}
                   <Html
                     position={[
                       63,
                       85,
-                      -42, // Más adelante para que sea visible
+                      -42,
                     ]}
                     rotation={[0, Math.PI, 0]}
-                    scale={[20, 20, 20]} // Escala más grande
+                    scale={[20, 20, 20]}
                     transform
-                    occlude={true} // Desactivar oclusión temporalmente
-                    distanceFactor={0} // Menor factor de distancia
-                    //zIndexRange={[100, 0]} // Asegurar que esté al frente
+                    occlude={true}
+                    distanceFactor={0}
                     zIndexRange={[100, 0]}
                   >
                     <ScreenContent
                       slide={slide}
                       card={card}
-                      translations={translations}
+                      t={t}
                     />
                   </Html>
                 </group>
