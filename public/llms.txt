@@ -1,0 +1,34 @@
+# Guillermo Bernal
+
+> Guillermo Bernal (also known as Guille Bernal; full name Guillermo Bernal Lou) is a software developer and designer from Zaragoza, Spain. He works mainly with Next.js, Three.js and React, and also with Node.js, PHP, Python and machine learning. This site, guille.be, is his personal portfolio; his blog is blog.guille.be.
+
+Key facts:
+
+- Name: Guillermo Bernal (Guille Bernal, Guillermo Bernal Lou)
+- Role: software developer and designer, studying computer science while working as a programmer
+- Location: Zaragoza, Aragón, Spain
+- Education: Associate Degree in web development; courses in machine learning and UX
+- Favourite technologies: Next.js, Three.js, React; also Node.js, PHP, Python, Rust (learning)
+- Interests: hackathons and game jams, music (plays bass in a band), graphic design, photography
+- Languages: Spanish, English
+
+## Pages
+
+- [Portfolio (English)](https://www.guille.be/): interactive 3D camera with his bio, projects, design work and photography
+- [Portfolio (Spanish)](https://www.guille.be/es): Spanish version
+- [About](https://www.guille.be/about): short bio
+- [Contact](https://www.guille.be/contact): e-mail, LinkedIn and GitHub
+- [Resume (PDF)](https://www.guille.be/Guillermo_Bernal_Resume%20_14-05-2026.pdf)
+
+## Projects
+
+- Crop monitoring mesh network (hackathon): physical beacons on an offline mesh network plus two predictive models recommending crops from soil conditions; Next.js, Python, Docker, AWS plan; built in 24 hours, open source.
+- Barcelona metro visualizer: physical display of Barcelona's metro network inspired by MetroBoard; ESP32 firmware and custom PCB.
+- Smart watering system: neural network that identifies plants, with an Arduino and humidity sensor that waters each one based on its needs and the weather; includes a quiz game mode.
+- Design: concert and tour posters, single covers, audio visualizers and an animated music video for his band.
+
+## Elsewhere
+
+- [Blog](https://blog.guille.be): Guillermo Bernal's blog about code and other things
+- [GitHub](https://github.com/guilleixy)
+- [LinkedIn](https://www.linkedin.com/in/guillermo-bernal-lou/)

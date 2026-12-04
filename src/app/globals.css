@@ -83,3 +83,16 @@ a {
 .interference {
   animation: screenFlicker 0.1s ease-in-out infinite;
 }
+
+/* Hidden on screen, still read by screen readers and crawlers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

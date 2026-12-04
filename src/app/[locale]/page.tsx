@@ -1,6 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Home from "@/components/Home/Home";
-import { SITE_URL, localizedUrl } from "@/lib/site";
+import SiteSummary from "@/components/Home/SiteSummary";
+import {
+  CONTENT_UPDATED,
+  PERSON_ID,
+  WEBSITE_ID,
+  localizedUrl,
+} from "@/lib/site";
 
 export default async function HomePage({
   params,
@@ -11,24 +17,19 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
+  const url = localizedUrl(locale, "/");
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Guillermo Bernal",
-    url: SITE_URL,
-    image: `${SITE_URL}/images/og-image.jpg`,
-    jobTitle: locale === "es" ? "Desarrollador" : "Developer",
+    "@type": "ProfilePage",
+    "@id": `${url}#profilepage`,
+    url,
+    name: t("title"),
     description: t("description"),
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Zaragoza",
-      addressCountry: "ES",
-    },
-    sameAs: [
-      "https://github.com/guilleixy",
-      "https://linkedin.com/in/guillermo-bernal-lou/",
-    ],
-    mainEntityOfPage: localizedUrl(locale, "/"),
+    inLanguage: locale,
+    dateModified: CONTENT_UPDATED,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": PERSON_ID },
+    about: { "@id": PERSON_ID },
   };
 
   return (
@@ -38,6 +39,7 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Home />
+      <SiteSummary />
     </>
   );
 }

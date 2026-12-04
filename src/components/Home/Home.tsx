@@ -13,7 +13,7 @@ import LocaleSwitcher from "@/components/Locale/LocaleSwitcher";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCardStore } from "@/store/useCardStore";
-import { RESUME_URL } from "@/lib/site";
+import { BLOG_URL, RESUME_URL } from "@/lib/site";
 
 const Scene = dynamic(() => import("@/components/Three/Scene"), {
   ssr: false,
@@ -185,6 +185,9 @@ export default function Home() {
             {t("resume")}
           </a>
           <Link href="/contact">{t("contact")}</Link>
+          <a href={BLOG_URL} rel="me">
+            {t("blog")}
+          </a>
         </div>
       </div>
       <div className={styles.mobileOnly}>

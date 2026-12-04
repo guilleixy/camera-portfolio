@@ -4,7 +4,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import styles from "./contact.module.css";
 import ContactLink from "./ContactLink";
 import { Link } from "@/i18n/navigation";
-import { localizedAlternates } from "@/lib/site";
+import {
+  BLOG_URL,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  localizedAlternates,
+} from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -26,9 +31,13 @@ export default async function ContactPage({ params }: Props) {
 
 function Contact() {
   const t = useTranslations("General");
+  const tMeta = useTranslations("Metadata");
 
   return (
     <section className={styles.root}>
+      <h1 className="sr-only">
+        {tMeta("contactTitle")} · Guillermo Bernal
+      </h1>
       <ul>
         <li>
           <div>e-mail:</div>
@@ -38,14 +47,20 @@ function Contact() {
         </li>
         <li>
           <div>linkedin:</div>
-          <ContactLink href="https://linkedin.com/in/guillermo-bernal-lou/">
+          <ContactLink href={LINKEDIN_URL} rel="me">
             linkedin.com/in/guillermo-bernal-lou/
           </ContactLink>
         </li>
         <li>
           <div>github:</div>
-          <ContactLink href="https://github.com/guilleixy">
+          <ContactLink href={GITHUB_URL} rel="me">
             github.com/guilleixy
+          </ContactLink>
+        </li>
+        <li>
+          <div>blog:</div>
+          <ContactLink href={BLOG_URL} rel="me">
+            blog.guille.be
           </ContactLink>
         </li>
       </ul>

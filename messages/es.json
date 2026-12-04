@@ -1,13 +1,14 @@
 {
   "Metadata": {
     "siteName": "Guillermo Bernal",
-    "title": "Guillermo Bernal · Desarrollador y diseñador",
-    "description": "Portfolio de Guillermo Bernal, desarrollador de Zaragoza centrado en Next.js, Three.js y diseño. Descubre sus proyectos, diseños y fotografías dentro de una cámara 3D interactiva.",
-    "ogImageAlt": "Portfolio de Guillermo Bernal",
+    "title": "Guillermo Bernal · Desarrollador de software y diseñador",
+    "description": "Guillermo Bernal (Guille) es desarrollador de software y diseñador de Zaragoza, centrado en Next.js, Three.js y React. Descubre sus proyectos, diseños y fotografías dentro de una cámara 3D interactiva.",
+    "ogImageAlt": "Guillermo Bernal, desarrollador de software y diseñador",
     "aboutTitle": "Sobre mí",
-    "aboutDescription": "Guillermo Bernal es un desarrollador de Zaragoza centrado en el diseño y el código limpio, que trabaja con Next.js, Three.js, React, Node.js y PHP.",
+    "aboutDescription": "Guillermo Bernal es un desarrollador de software de Zaragoza centrado en el diseño y el código limpio. Trabaja con Next.js, Three.js, React, Node.js y PHP, y escribe en blog.guille.be.",
     "contactTitle": "Contacto",
-    "contactDescription": "Contacta con Guillermo Bernal por e-mail, LinkedIn o GitHub."
+    "contactDescription": "Contacta con Guillermo Bernal, desarrollador de software de Zaragoza, por e-mail, LinkedIn o GitHub.",
+    "keywords": "Guillermo Bernal, Guille Bernal, Guillermo Bernal Lou, Guillermo Bernal desarrollador, desarrollador de software, desarrollador web, programador Zaragoza, Next.js, Three.js, React, portfolio"
   },
   "General": {
     "startCTA": "¡click para empezar!",
@@ -15,11 +16,43 @@
     "timeIn": "Hora en zaragoza:",
     "about": "sobre mi",
     "contact": "contacto",
-    "resume": "currículum"
+    "resume": "currículum",
+    "blog": "blog"
   },
   "Contact": {},
   "About": {
-    "textHTML": "Soy un desarrollador enfocado en el diseño y el código limpio.\n\nMis tecnologías favoritas son NextJS y ThreeJS, pero también he trabajado con una amplia gama de lenguajes y frameworks incluyendo React, NodeJS y PHP.\n\nTengo experiencia real tanto en desarrollo frontend como backend.\n\nAdemás de programar, me gusta la música y la fotografía"
+    "textHTML": "Soy Guillermo Bernal (Guille), un desarrollador de software de Zaragoza enfocado en el diseño y el código limpio.\n\nMis tecnologías favoritas son Next.js y Three.js, pero también he trabajado con una amplia gama de lenguajes y frameworks incluyendo React, Node.js y PHP.\n\nTengo experiencia real tanto en desarrollo frontend como backend.\n\nAdemás de programar, me gusta la música y la fotografía. Escribo sobre código y otras cosas en mi blog."
+  },
+  "Summary": {
+    "heading": "Guillermo Bernal, desarrollador de software y diseñador",
+    "intro": "Guillermo Bernal (Guille) es un desarrollador de software y diseñador de 23 años de Zaragoza, España. Este portfolio es una cámara 3D interactiva: cada tarjeta SD contiene una parte distinta de su trabajo.",
+    "aboutHeading": "Sobre mí",
+    "about": "Guillermo estudia ingeniería informática mientras trabaja como programador. Tiene un Grado Superior en desarrollo multiplataforma y ha hecho muchos cursos de machine learning y UX. Además de programar le encantan la música, el diseño y la fotografía, y toca el bajo en una banda.",
+    "stackHeading": "Stack tecnológico",
+    "stack": "Ha trabajado con muchas tecnologías de frontend y backend; sus favoritas son Next.js y Three.js, junto a React, Node.js y PHP. También trabaja con Python y machine learning, y está aprendiendo Rust. Le encantan los hackathons y las game jams.",
+    "projectsHeading": "Proyectos",
+    "projects": {
+      "plotadvisor": {
+        "name": "Red mesh para monitorizar cultivos (hackathon)",
+        "text": "Hecho en 24 horas: balizas físicas que se comunican por una red mesh sin conexión a internet, y dos modelos predictivos que recomiendan los mejores cultivos según el suelo. Frontend en Next.js, backend en Python, Docker y una propuesta de despliegue en AWS. Open source en GitHub."
+      },
+      "metroboard": {
+        "name": "Visualizador del metro de Barcelona",
+        "text": "Un visualizador físico de la red de metro de Barcelona inspirado en MetroBoard, con firmware para ESP32 y diseño de PCB propio."
+      },
+      "notjustwater": {
+        "name": "Sistema de riego inteligente",
+        "text": "Una red neuronal identifica cada planta, y un Arduino con un sensor de humedad la riega con la cantidad justa según sus necesidades y el clima. Tiene un modo juego en el que responder bien preguntas sobre el medio ambiente activa el riego."
+      }
+    },
+    "designHeading": "Diseño",
+    "design": "Guillermo diseña los carteles de conciertos y de gira, las portadas de singles, visualizers y un videoclip animado para su banda.",
+    "photoHeading": "Fotografía",
+    "photo": "Una selección de sus fotografías de Madrid (2024), A Coruña (2025) y Barcelona (2025).",
+    "linksLabel": "Enlaces",
+    "linkAbout": "Sobre Guillermo Bernal",
+    "linkContact": "Contacto",
+    "linkBlog": "Blog de Guillermo Bernal"
   },
   "Cards": {
     "Intro": {

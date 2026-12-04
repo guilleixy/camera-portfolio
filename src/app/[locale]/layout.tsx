@@ -8,7 +8,16 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { SITE_URL, localizedAlternates } from "@/lib/site";
+import {
+  BLOG_URL,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  PERSON_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  localizedAlternates,
+  personJsonLd,
+} from "@/lib/site";
 
 const clashDisplayFont = localFont({
   src: [
@@ -65,6 +74,19 @@ export async function generateMetadata({
     applicationName: t("siteName"),
     authors: [{ name: "Guillermo Bernal", url: SITE_URL }],
     creator: "Guillermo Bernal",
+    publisher: "Guillermo Bernal",
+    keywords: t("keywords").split(", "),
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     alternates: localizedAlternates(locale, "/"),
     openGraph: {
       title: t("title"),
@@ -99,10 +121,40 @@ export default async function RootLayout({ children, params }: Props) {
     notFound();
   }
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+
+  // Site-wide entity graph. Pages add their own nodes that point at these ids.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        url: SITE_URL,
+        name: t("siteName"),
+        alternateName: ["Guille Bernal", "guille.be"],
+        description: t("description"),
+        inLanguage: ["en", "es"],
+        publisher: { "@id": PERSON_ID },
+        author: { "@id": PERSON_ID },
+      },
+      personJsonLd(locale),
+    ],
+  };
 
   return (
     <html lang={locale}>
+      <head>
+        {/* Two-way identity links: the blog and profiles link back here. */}
+        <link rel="me" href={BLOG_URL} />
+        <link rel="me" href={GITHUB_URL} />
+        <link rel="me" href={LINKEDIN_URL} />
+      </head>
       <body className={`${clashDisplayFont.variable} ${lcdFont.variable}`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <NextIntlClientProvider>
           {children}
           <Analytics />

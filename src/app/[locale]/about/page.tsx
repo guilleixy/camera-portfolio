@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import styles from "./about.module.css";
 import LocaleSwitcher from "@/components/Locale/LocaleSwitcher";
 import { Link } from "@/i18n/navigation";
-import { localizedAlternates } from "@/lib/site";
+import { BLOG_URL, localizedAlternates } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -27,9 +27,11 @@ export default async function AboutPage({ params }: Props) {
 function About() {
   const tGeneral = useTranslations("General");
   const tAbout = useTranslations("About");
+  const tSummary = useTranslations("Summary");
 
   return (
     <section className={styles.root}>
+      <h1 className="sr-only">{tSummary("heading")}</h1>
       <article>
         {tAbout("textHTML")
           .split("\n\n")
@@ -37,6 +39,9 @@ function About() {
             <p key={i}>{paragraph}</p>
           ))}
       </article>
+      <a href={BLOG_URL} rel="me">
+        blog.guille.be
+      </a>
       <Link href="/">{tGeneral("backButton")}</Link>
       <div className={styles.lang}>
         <LocaleSwitcher />

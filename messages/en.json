@@ -1,13 +1,14 @@
 {
   "Metadata": {
     "siteName": "Guillermo Bernal",
-    "title": "Guillermo Bernal · Developer & designer",
-    "description": "Portfolio of Guillermo Bernal, a developer from Zaragoza, Spain, focused on Next.js, Three.js and design. Explore his projects, design work and photography inside an interactive 3D camera.",
-    "ogImageAlt": "Guillermo Bernal's portfolio",
-    "aboutTitle": "About",
-    "aboutDescription": "Guillermo Bernal is a developer from Zaragoza, Spain, with a strong focus on design and clean code, working with Next.js, Three.js, React, Node.js and PHP.",
+    "title": "Guillermo Bernal · Software Developer & Designer",
+    "description": "Guillermo Bernal (Guille) is a software developer and designer from Zaragoza, Spain, working with Next.js, Three.js and React. Explore his projects, design work and photography inside an interactive 3D camera.",
+    "ogImageAlt": "Guillermo Bernal, software developer and designer",
+    "aboutTitle": "About me",
+    "aboutDescription": "Guillermo Bernal is a software developer from Zaragoza, Spain, focused on design and clean code. He works with Next.js, Three.js, React, Node.js and PHP, and writes at blog.guille.be.",
     "contactTitle": "Contact",
-    "contactDescription": "Get in touch with Guillermo Bernal by e-mail, LinkedIn or GitHub."
+    "contactDescription": "Get in touch with Guillermo Bernal, software developer from Zaragoza, Spain, by e-mail, LinkedIn or GitHub.",
+    "keywords": "Guillermo Bernal, Guille Bernal, Guillermo Bernal Lou, Guillermo Bernal developer, software developer, web developer, Zaragoza, Next.js, Three.js, React, portfolio"
   },
   "General": {
     "startCTA": "click to start!",
@@ -15,11 +16,43 @@
     "timeIn": "Time in zaragoza:",
     "about": "about",
     "contact": "contact",
-    "resume": "resume"
+    "resume": "resume",
+    "blog": "blog"
   },
   "Contact": {},
   "About": {
-    "textHTML": "I'm a developer with a strong focus on design and clean code.\n\nMy favourite technologies are NextJS and ThreeJS, but I've also worked with a broad range of languages and frameworks including React, NodeJS and PHP.\n\nI have real experience both in front and backend development.\n\nOutside coding, I like music and photography."
+    "textHTML": "I'm Guillermo Bernal (Guille), a software developer from Zaragoza, Spain, with a strong focus on design and clean code.\n\nMy favourite technologies are Next.js and Three.js, but I've also worked with a broad range of languages and frameworks including React, Node.js and PHP.\n\nI have real experience both in front and backend development.\n\nOutside coding, I like music and photography. I write about code and other things on my blog."
+  },
+  "Summary": {
+    "heading": "Guillermo Bernal, software developer and designer",
+    "intro": "Guillermo Bernal (Guille) is a 23-year-old software developer and designer from Zaragoza, Spain. This portfolio is an interactive 3D camera: each SD card holds a different part of his work.",
+    "aboutHeading": "About",
+    "about": "Guillermo studies computer science while working as a programmer. He holds an Associate Degree in web development and has taken many courses on machine learning and UX. Outside coding he loves music, design and photography, and plays bass in a band.",
+    "stackHeading": "Tech stack",
+    "stack": "He has worked with a broad range of front-end and back-end technologies; his favourites are Next.js and Three.js, alongside React, Node.js and PHP. He also works with Python and machine learning, and is learning Rust. He loves hackathons and game jams.",
+    "projectsHeading": "Projects",
+    "projects": {
+      "plotadvisor": {
+        "name": "Crop monitoring mesh network (hackathon)",
+        "text": "Built in 24 hours: physical beacons that talk over a mesh network without Internet access, and two predictive models that recommend the best crops for the soil conditions. Next.js front end, Python back end, Docker, with a deployment plan for AWS. Open source on GitHub."
+      },
+      "metroboard": {
+        "name": "Barcelona metro visualizer",
+        "text": "A physical visualizer of Barcelona's metro network inspired by MetroBoard, with ESP32 firmware and a custom PCB design."
+      },
+      "notjustwater": {
+        "name": "Smart watering system",
+        "text": "A neural network identifies each plant, and an Arduino with a humidity sensor waters it with just the right amount based on its needs and the weather. It also has a game mode where answering environmental questions correctly triggers the watering."
+      }
+    },
+    "designHeading": "Design",
+    "design": "Guillermo designs the concert posters, tour posters, single covers, audio visualizers and an animated music video for his band.",
+    "photoHeading": "Photography",
+    "photo": "A selection of his photography from Madrid (2024), A Coruña (2025) and Barcelona (2025).",
+    "linksLabel": "Links",
+    "linkAbout": "About Guillermo Bernal",
+    "linkContact": "Contact",
+    "linkBlog": "Guillermo Bernal's blog"
   },
   "Cards": {
     "Intro": {

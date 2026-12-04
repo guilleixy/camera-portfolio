@@ -3,7 +3,7 @@ import LocaleSwitcher from "../Locale/LocaleSwitcher";
 import styles from "./MobileContent.module.css";
 import { useState, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
-import { RESUME_URL } from "@/lib/site";
+import { BLOG_URL, RESUME_URL } from "@/lib/site";
 
 export default function MobileContent() {
   // Set on mount only: the server-rendered time would never match the client's
@@ -52,6 +52,11 @@ export default function MobileContent() {
         </li>
         <li>
           <Link href="/contact">{t("contact")}</Link>
+        </li>
+        <li>
+          <a href={BLOG_URL} rel="me">
+            {t("blog")}
+          </a>
         </li>
         <li>
           <a
